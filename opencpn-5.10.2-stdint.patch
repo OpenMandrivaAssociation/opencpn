@@ -1,0 +1,30 @@
+--- a/libs/SQLiteCpp/include/SQLiteCpp/Column.h	2026-12-03 09:09:40.634186265 +0100
++++ b/libs/SQLiteCpp/include/SQLiteCpp/Column.h	2026-12-03 09:10:22.630676336 +0100
+@@ -16,6 +16,7 @@
+ 
+ #include <string>
+ #include <memory>
++#include <stdint.h>
+ 
+ // Forward declarations to avoid inclusion of <sqlite3.h> in a header
+ struct sqlite3_stmt;
+--- a/libs/SQLiteCpp/include/SQLiteCpp/Statement.h	2026-12-03 09:09:40.374183233 +0100
++++ b/libs/SQLiteCpp/include/SQLiteCpp/Statement.h	2026-12-03 09:10:22.636880384 +0100
+@@ -17,6 +17,7 @@
+ #include <string>
+ #include <map>
+ #include <memory>
++#include <stdint.h>
+ 
+ // Forward declarations to avoid inclusion of <sqlite3.h> in a header
+ struct sqlite3;
+--- a/libs/sound/include/SoundFileLoader.h	2026-12-03 09:09:40.254532391 +0100
++++ b/libs/sound/include/SoundFileLoader.h	2026-12-03 09:10:22.637022266 +0100
+@@ -28,6 +28,7 @@
+ #include <functional>
+ #include <memory>
+ #include <string>
++#include <stdint.h>
+ 
+ 
+ /**

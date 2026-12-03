@@ -13,6 +13,8 @@ Group:		Sciences/Geosciences
 URL:		https://opencpn.org
 Source0:	https://github.com/%{oname}/%{oname}/archive/v%{version}/%{oname}-Release_%{version}.tar.gz
 Source1:	opencpn.rpmlintrc
+# Clang 23 no longer sees uint32_t through other headers.
+Patch0:		opencpn-5.10.2-stdint.patch
 
 BuildRequires:	git
 BuildRequires:	cmake
