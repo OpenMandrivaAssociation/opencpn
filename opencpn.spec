@@ -16,6 +16,7 @@ Source1:	opencpn.rpmlintrc
 
 BuildRequires:	git
 BuildRequires:	cmake
+BuildRequires:	make
 BuildRequires:	bzip2-devel
 BuildRequires:	gpsd-devel
 BuildRequires:	pkgconfig(gtest)
