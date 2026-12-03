@@ -31,6 +31,10 @@ BuildRequires:	pkgconfig(gl)
 BuildRequires:	pkgconfig(glu)
 BuildRequires:	pkgconfig(libarchive)
 BuildRequires:	pkgconfig(libcurl)
+BuildRequires:	pkgconfig(jasper)
+BuildRequires:	pkgconfig(libudev)
+BuildRequires:	pkgconfig(openssl)
+BuildRequires:	pkgconfig(shapelib)
 BuildRequires:	pkgconfig(libexif)
 BuildRequires:	pkgconfig(libgps)
 BuildRequires:	pkgconfig(libelf)
@@ -74,7 +78,9 @@ rm -f src/tinyxml*.cpp include/tinyxml.h
 	-DBUNDLE_TCDATA=ON \
 	-DBUNDLE_GSHHS=CRUDE \
  	-DOCPN_BUILD_TEST=OFF \
-	-DBUILD_SHARED_LIBS=OFF
+	-DBUILD_SHARED_LIBS=OFF \
+	-DSHAPELIB_INCLUDE_DIR=%{_includedir}/libshp \
+	-DSHAPELIB_LIBRARY=%{_libdir}/libshp.so
 %make_build
 
 %install
