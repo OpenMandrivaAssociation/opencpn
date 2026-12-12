@@ -1,0 +1,2239 @@
+--- a/gui/include/gui/Quilt.h
++++ b/gui/include/gui/Quilt.h
+@@ -232,7 +232,7 @@
+   wxBitmap *m_pBM;
+ 
+   bool m_bcomposed;
+-  wxPatchListNode *cnode;
++  PatchList::compatibility_iterator cnode;
+   bool m_bbusy;
+   int m_quilt_proj;
+ 
+--- a/gui/src/ConfigMgr.cpp
++++ b/gui/src/ConfigMgr.cpp
+@@ -566,7 +566,7 @@
+           wxString::FromUTF8(object.attribute("GUID").as_string());
+ 
+       bool bFound = false;
+-      for (ConfigObjectList::Node *node = configList->GetFirst(); node;
++      for (ConfigObjectList::compatibility_iterator node = configList->GetFirst(); node;
+            node = node->GetNext()) {
+         OCPNConfigObject *look = node->GetData();
+         if (look->m_GUID == testGUID) {
+@@ -687,7 +687,7 @@
+ 
+ OCPNConfigObject *ConfigMgr::GetConfig(wxString GUID) {
+   // Find the GUID-matching config in the member list
+-  for (ConfigObjectList::Node *node = configList->GetFirst(); node;
++  for (ConfigObjectList::compatibility_iterator node = configList->GetFirst(); node;
+        node = node->GetNext()) {
+     OCPNConfigObject *look = node->GetData();
+     if (look->m_GUID == GUID) {
+@@ -700,7 +700,7 @@
+ }
+ 
+ wxString ConfigMgr::GetTemplateTitle(wxString GUID) {
+-  for (ConfigObjectList::Node *node = configList->GetFirst(); node;
++  for (ConfigObjectList::compatibility_iterator node = configList->GetFirst(); node;
+        node = node->GetNext()) {
+     OCPNConfigObject *look = node->GetData();
+     if (look->m_GUID == GUID) {
+@@ -715,7 +715,7 @@
+ wxArrayString ConfigMgr::GetConfigGUIDArray() {
+   wxArrayString ret_val;
+ 
+-  for (ConfigObjectList::Node *node = configList->GetFirst(); node;
++  for (ConfigObjectList::compatibility_iterator node = configList->GetFirst(); node;
+        node = node->GetNext()) {
+     OCPNConfigObject *look = node->GetData();
+     ret_val.Add(look->m_GUID);
+--- a/gui/src/MarkInfo.cpp
++++ b/gui/src/MarkInfo.cpp
+@@ -948,7 +948,7 @@
+     m_pMyLinkList = new HyperlinkList();
+     int NbrOfLinks = m_pRoutePoint->m_HyperlinkList->GetCount();
+     if (NbrOfLinks > 0) {
+-      wxHyperlinkListNode* linknode =
++      HyperlinkList::compatibility_iterator linknode =
+           m_pRoutePoint->m_HyperlinkList->GetFirst();
+       while (linknode) {
+         Hyperlink* link = linknode->GetData();
+@@ -973,7 +973,7 @@
+   int NbrOfLinks = m_pRoutePoint->m_HyperlinkList->GetCount();
+ 
+   if (NbrOfLinks > 0) {
+-    wxHyperlinkListNode* linknode = m_pRoutePoint->m_HyperlinkList->GetFirst();
++    HyperlinkList::compatibility_iterator linknode = m_pRoutePoint->m_HyperlinkList->GetFirst();
+     while (linknode) {
+       Hyperlink* link = linknode->GetData();
+       wxString s = wxString::Format(wxT("<a href='%s'>%s</a>"), link->Link,
+@@ -986,7 +986,7 @@
+   // Clear the list
+   wxWindowList kids = m_scrolledWindowLinks->GetChildren();
+   for (unsigned int i = 0; i < kids.GetCount(); i++) {
+-    wxWindowListNode* node = kids.Item(i);
++    wxWindowList::compatibility_iterator node = kids.Item(i);
+     wxWindow* win = node->GetData();
+ 
+     if (win->IsKindOf(CLASSINFO(wxHyperlinkCtrl))) {
+@@ -1003,7 +1003,7 @@
+   int NbrOfLinks = m_pRoutePoint->m_HyperlinkList->GetCount();
+   HyperlinkList* hyperlinklist = m_pRoutePoint->m_HyperlinkList;
+   if (NbrOfLinks > 0) {
+-    wxHyperlinkListNode* linknode = hyperlinklist->GetFirst();
++    HyperlinkList::compatibility_iterator linknode = hyperlinklist->GetFirst();
+     while (linknode) {
+       Hyperlink* link = linknode->GetData();
+       wxString Link = link->Link;
+@@ -1186,7 +1186,7 @@
+     HyperlinkList* hyperlinklist = m_pRoutePoint->m_HyperlinkList;
+     if (hyperlinklist->GetCount() > 0) {
+       int i = 0;
+-      wxHyperlinkListNode* linknode = hyperlinklist->GetFirst();
++      HyperlinkList::compatibility_iterator linknode = hyperlinklist->GetFirst();
+       while (linknode) {
+         Hyperlink* link = linknode->GetData();
+         if (link->DescrText == label) {
+@@ -1268,7 +1268,7 @@
+ void MarkInfoDlg::On_html_link_popupmenu_Click(wxCommandEvent& event) {
+   switch (event.GetId()) {
+     case ID_RCLK_MENU_DELETE_LINK: {
+-      wxHyperlinkListNode* node =
++      HyperlinkList::compatibility_iterator node =
+           m_pRoutePoint->m_HyperlinkList->Item(i_htmlList_item);
+       m_pRoutePoint->m_HyperlinkList->DeleteNode(node);
+       UpdateHtmlList();
+@@ -1439,7 +1439,7 @@
+ 
+     int NbrOfLinks = m_pMyLinkList->GetCount();
+     if (NbrOfLinks > 0) {
+-      wxHyperlinkListNode* linknode = m_pMyLinkList->GetFirst();
++      HyperlinkList::compatibility_iterator linknode = m_pMyLinkList->GetFirst();
+       while (linknode) {
+         Hyperlink* link = linknode->GetData();
+         Hyperlink* h = new Hyperlink();
+@@ -1681,7 +1681,7 @@
+ void MarkInfoDlg::ValidateMark(void) {
+   //    Look in the master list of Waypoints to see if the currently selected
+   //    waypoint is still valid It may have been deleted as part of a route
+-  wxRoutePointListNode* node = pWayPointMan->GetWaypointList()->GetFirst();
++  RoutePointList::compatibility_iterator node = pWayPointMan->GetWaypointList()->GetFirst();
+ 
+   bool b_found = false;
+   while (node) {
+--- a/gui/src/Quilt.cpp
++++ b/gui/src/Quilt.cpp
+@@ -230,7 +230,7 @@
+ 
+   m_lost_refchart_dbIndex = -1;
+ 
+-  cnode = NULL;
++  cnode = {};
+ 
+   m_pBM = NULL;
+   m_bcomposed = false;
+@@ -588,7 +588,7 @@
+ 
+   bool ret = false;
+ 
+-  wxPatchListNode *cnode = m_PatchList.GetFirst();
++  PatchList::compatibility_iterator cnode = m_PatchList.GetFirst();
+   while (cnode) {
+     if (cnode->GetData()) {
+       QuiltPatch *pqp = cnode->GetData();
+@@ -618,7 +618,7 @@
+ 
+   bool ret = false;
+ 
+-  wxPatchListNode *cnode = m_PatchList.GetFirst();
++  PatchList::compatibility_iterator cnode = m_PatchList.GetFirst();
+   while (cnode) {
+     if (cnode->GetData()) {
+       QuiltPatch *pqp = cnode->GetData();
+@@ -650,7 +650,7 @@
+ 
+   int ret = -1;
+ 
+-  wxPatchListNode *cnode = m_PatchList.GetFirst();
++  PatchList::compatibility_iterator cnode = m_PatchList.GetFirst();
+   while (cnode) {
+     if (cnode->GetData()->ActiveRegion.Contains(lat, lon)) {
+       ret = cnode->GetData()->dbIndex;
+@@ -676,7 +676,7 @@
+   //    walk the whole list.  The result will be the last one found, i.e. the
+   //    largest scale chart.
+   ChartBase *pret = NULL;
+-  wxPatchListNode *cnode = m_PatchList.GetFirst();
++  PatchList::compatibility_iterator cnode = m_PatchList.GetFirst();
+   while (cnode) {
+     QuiltPatch *pqp = cnode->GetData();
+     if (!pqp->b_overlay && (pqp->ActiveRegion.Contains(lat, lon)))
+@@ -703,7 +703,7 @@
+   //    walk the whole list.  The result will be the last one found, i.e. the
+   //    largest scale chart.
+   ChartBase *pret = NULL;
+-  wxPatchListNode *cnode = m_PatchList.GetFirst();
++  PatchList::compatibility_iterator cnode = m_PatchList.GetFirst();
+   while (cnode) {
+     QuiltPatch *pqp = cnode->GetData();
+     if (pqp->b_overlay && (pqp->ActiveRegion.Contains(lat, lon)))
+@@ -735,7 +735,7 @@
+ 
+   m_bbusy = true;
+ 
+-  wxPatchListNode *cnode = m_PatchList.GetFirst();
++  PatchList::compatibility_iterator cnode = m_PatchList.GetFirst();
+   while (cnode) {
+     ret.push_back(cnode->GetData()->dbIndex);
+     cnode = cnode->GetNext();
+@@ -1112,7 +1112,7 @@
+     xxx
+     // Walk the PatchList, looking for the target hilite index
+     for (unsigned int i = 0; i < m_PatchList.GetCount(); i++) {
+-      wxPatchListNode *pcinode = m_PatchList.Item(i);
++      PatchList::compatibility_iterator pcinode = m_PatchList.Item(i);
+       QuiltPatch *piqp = pcinode->GetData();
+       if ((index == piqp->dbIndex) && (piqp->b_Valid))  // found it
+       {
+@@ -1130,7 +1130,7 @@
+   if (m_nHiLiteIndex >= 0) {
+     // Walk the PatchList, looking for the target hilite index
+     for (unsigned int i = 0; i < m_PatchList.GetCount(); i++) {
+-      wxPatchListNode *pcinode = m_PatchList.Item(i);
++      PatchList::compatibility_iterator pcinode = m_PatchList.Item(i);
+       QuiltPatch *piqp = pcinode->GetData();
+       if ((m_nHiLiteIndex == piqp->dbIndex) && (piqp->b_Valid))  // found it
+       {
+@@ -2156,7 +2156,7 @@
+     //    Walk the PatchList, marking any entries whose projection does not
+     //    match the determined quilt projection
+     for (unsigned int i = 0; i < m_PatchList.GetCount(); i++) {
+-      wxPatchListNode *pcinode = m_PatchList.Item(i);
++      PatchList::compatibility_iterator pcinode = m_PatchList.Item(i);
+       QuiltPatch *piqp = pcinode->GetData();
+       if ((piqp->ProjType != m_quilt_proj) &&
+           (piqp->ProjType != PROJECTION_UNKNOWN))
+@@ -2166,7 +2166,7 @@
+ 
+   //    Walk the PatchList, marking any entries which appear in the noshow array
+   for (unsigned int i = 0; i < m_PatchList.GetCount(); i++) {
+-    wxPatchListNode *pcinode = m_PatchList.Item(i);
++    PatchList::compatibility_iterator pcinode = m_PatchList.Item(i);
+     QuiltPatch *piqp = pcinode->GetData();
+     for (unsigned int ins = 0;
+          ins < m_parent->GetQuiltNoshowIindexArray().size(); ins++) {
+@@ -2190,7 +2190,7 @@
+   if (m_reference_type == CHART_TYPE_CM93COMP) {
+     // find cm93 in the list
+     for (int i = m_PatchList.GetCount() - 1; i >= 0; i--) {
+-      wxPatchListNode *pcinode = m_PatchList.Item(i);
++      PatchList::compatibility_iterator pcinode = m_PatchList.Item(i);
+       QuiltPatch *piqp = pcinode->GetData();
+       if (!piqp->b_Valid)  // skip invalid entries
+         continue;
+@@ -2215,7 +2215,7 @@
+   //  Proceeding from largest scale to smallest....
+ 
+   for (int i = m_PatchList.GetCount() - 1; i >= 0; i--) {
+-    wxPatchListNode *pcinode = m_PatchList.Item(i);
++    PatchList::compatibility_iterator pcinode = m_PatchList.Item(i);
+     QuiltPatch *piqp = pcinode->GetData();
+     if (!piqp->b_Valid)  // skip invalid entries
+       continue;
+@@ -2252,7 +2252,7 @@
+   // this is the old algorithm does the same thing in n^2/2 operations instead
+   // of 2*n-1
+   for (unsigned int i = 0; i < m_PatchList.GetCount(); i++) {
+-    wxPatchListNode *pcinode = m_PatchList.Item(i);
++    PatchList::compatibility_iterator pcinode = m_PatchList.Item(i);
+     QuiltPatch *piqp = pcinode->GetData();
+ 
+     if (!piqp->b_Valid)  // skip invalid entries
+@@ -2270,7 +2270,7 @@
+ 
+     // fetch and subtract regions for all larger scale charts
+     for (unsigned int k = i + 1; k < m_PatchList.GetCount(); k++) {
+-      wxPatchListNode *pnode = m_PatchList.Item(k);
++      PatchList::compatibility_iterator pnode = m_PatchList.Item(k);
+       QuiltPatch *pqp = pnode->GetData();
+ 
+       if (!pqp->b_Valid)  // skip invalid entries
+@@ -2307,7 +2307,7 @@
+     //    Whatever is left in the vpr region and has not been yet rendered must
+     //    belong to the current target chart
+ 
+-    wxPatchListNode *pinode = m_PatchList.Item(i);
++    PatchList::compatibility_iterator pinode = m_PatchList.Item(i);
+     QuiltPatch *pqpi = pinode->GetData();
+     pqpi->ActiveRegion = vpr_region;
+ 
+@@ -2335,7 +2335,7 @@
+   //    Walk the list again, removing any entries marked as eclipsed....
+   unsigned int il = 0;
+   while (il < m_PatchList.GetCount()) {
+-    wxPatchListNode *pcinode = m_PatchList.Item(il);
++    PatchList::compatibility_iterator pcinode = m_PatchList.Item(il);
+     QuiltPatch *piqp = pcinode->GetData();
+     if (piqp->b_eclipsed) {
+       //    Make sure that this chart appears in the eclipsed list...
+@@ -2433,7 +2433,7 @@
+   //    The index array is to be built in reverse, largest scale first
+   unsigned int kl = m_PatchList.GetCount();
+   for (unsigned int k = 0; k < kl; k++) {
+-    wxPatchListNode *cnode = m_PatchList.Item((kl - k) - 1);
++    PatchList::compatibility_iterator cnode = m_PatchList.Item((kl - k) - 1);
+     m_index_array.push_back(cnode->GetData()->dbIndex);
+     cnode = cnode->GetNext();
+   }
+@@ -2463,7 +2463,7 @@
+   }
+ 
+   for (unsigned int k = 0; k < m_PatchList.GetCount(); k++) {
+-    wxPatchListNode *pnode = m_PatchList.Item(k);
++    PatchList::compatibility_iterator pnode = m_PatchList.Item(k);
+     QuiltPatch *pqp = pnode->GetData();
+ 
+     if (!pqp->b_Valid)  // skip invalid entries
+@@ -2512,7 +2512,7 @@
+   //    If still missing, remove its patch from the quilt
+   //    This will probably leave a "black hole" in the quilt...
+   for (unsigned int k = 0; k < m_PatchList.GetCount(); k++) {
+-    wxPatchListNode *pnode = m_PatchList.Item(k);
++    PatchList::compatibility_iterator pnode = m_PatchList.Item(k);
+     QuiltPatch *pqp = pnode->GetData();
+ 
+     if (pqp->b_Valid) {
+@@ -2538,7 +2538,7 @@
+   m_bquilt_has_overlays = false;
+   m_max_error_factor = 0.;
+   for (unsigned int k = 0; k < m_PatchList.GetCount(); k++) {
+-    wxPatchListNode *pnode = m_PatchList.Item(k);
++    PatchList::compatibility_iterator pnode = m_PatchList.Item(k);
+     QuiltPatch *pqp = pnode->GetData();
+ 
+     if (!pqp->b_Valid)  // skip invalid entries
+--- a/gui/src/RoutePropDlgImpl.cpp
++++ b/gui/src/RoutePropDlgImpl.cpp
+@@ -322,7 +322,7 @@
+                        toUsrDistance(m_pRoute->m_route_length)));
+   m_tcEnroute->SetValue(formatTimeDelta(wxLongLong(m_pRoute->m_route_time)));
+   //  Iterate on Route Points, inserting blank fields starting with index 0
+-  wxRoutePointListNode* pnode = m_pRoute->pRoutePointList->GetFirst();
++  RoutePointList::compatibility_iterator pnode = m_pRoute->pRoutePointList->GetFirst();
+   int in = 0;
+   wxString slen, eta, ete;
+   double bearing, distance, speed;
+@@ -542,7 +542,7 @@
+     if (m_scrolledWindowLinks) {
+       wxWindowList kids = m_scrolledWindowLinks->GetChildren();
+       for (unsigned int i = 0; i < kids.GetCount(); i++) {
+-        wxWindowListNode* node = kids.Item(i);
++        wxWindowList::compatibility_iterator node = kids.Item(i);
+         wxWindow* win = node->GetData();
+         if (win->IsKindOf(CLASSINFO(wxHyperlinkCtrl))) {
+           ((wxHyperlinkCtrl*)win)
+@@ -559,7 +559,7 @@
+       int NbrOfLinks = m_pRoute->m_HyperlinkList->GetCount();
+       HyperlinkList* hyperlinklist = m_pRoute->m_HyperlinkList;
+       if (NbrOfLinks > 0) {
+-        wxHyperlinkListNode* linknode = hyperlinklist->GetFirst();
++        HyperlinkList::compatibility_iterator linknode = hyperlinklist->GetFirst();
+         while (linknode) {
+           Hyperlink* link = linknode->GetData();
+           wxString Link = link->Link;
+@@ -1215,7 +1215,7 @@
+       HyperlinkList* hyperlinklist = m_pRoute->m_HyperlinkList;
+       //            int len = 0;
+       if (NbrOfLinks > 0) {
+-        wxHyperlinkListNode* linknode = hyperlinklist->GetFirst();
++        HyperlinkList::compatibility_iterator linknode = hyperlinklist->GetFirst();
+         while (linknode) {
+           Hyperlink* link = linknode->GetData();
+           wxString Link = link->Link;
+@@ -1251,13 +1251,13 @@
+ }
+ 
+ void RoutePropDlgImpl::ItemDeleteOnMenuSelection(wxCommandEvent& event) {
+-  wxHyperlinkListNode* nodeToDelete = NULL;
++  HyperlinkList::compatibility_iterator nodeToDelete = {};
+   wxString findurl = m_pEditedLink->GetURL();
+   wxString findlabel = m_pEditedLink->GetLabel();
+ 
+   wxWindowList kids = m_scrolledWindowLinks->GetChildren();
+   for (unsigned int i = 0; i < kids.GetCount(); i++) {
+-    wxWindowListNode* node = kids.Item(i);
++    wxWindowList::compatibility_iterator node = kids.Item(i);
+     wxWindow* win = node->GetData();
+ 
+     if (win->IsKindOf(CLASSINFO(wxHyperlinkCtrl))) {
+@@ -1278,7 +1278,7 @@
+   HyperlinkList* hyperlinklist = m_pRoute->m_HyperlinkList;
+   //      int len = 0;
+   if (NbrOfLinks > 0) {
+-    wxHyperlinkListNode* linknode = hyperlinklist->GetFirst();
++    HyperlinkList::compatibility_iterator linknode = hyperlinklist->GetFirst();
+     while (linknode) {
+       Hyperlink* link = linknode->GetData();
+       wxString Link = link->Link;
+--- a/gui/src/TrackPropDlg.cpp
++++ b/gui/src/TrackPropDlg.cpp
+@@ -1025,7 +1025,7 @@
+ 
+   int NbrOfLinks = m_pTrack->m_HyperlinkList->GetCount();
+   if (NbrOfLinks > 0) {
+-    wxHyperlinkListNode* linknode = m_pTrack->m_HyperlinkList->GetFirst();
++    HyperlinkList::compatibility_iterator linknode = m_pTrack->m_HyperlinkList->GetFirst();
+     while (linknode) {
+       Hyperlink* link = linknode->GetData();
+ 
+@@ -1085,7 +1085,7 @@
+   if (m_scrolledWindowLinks) {
+     wxWindowList kids = m_scrolledWindowLinks->GetChildren();
+     for (unsigned int i = 0; i < kids.GetCount(); i++) {
+-      wxWindowListNode* node = kids.Item(i);
++      wxWindowList::compatibility_iterator node = kids.Item(i);
+       wxWindow* win = node->GetData();
+ 
+       if (win->IsKindOf(CLASSINFO(wxHyperlinkCtrl))) {
+@@ -1105,7 +1105,7 @@
+     HyperlinkList* hyperlinklist = m_pTrack->m_HyperlinkList;
+     //            int len = 0;
+     if (NbrOfLinks > 0) {
+-      wxHyperlinkListNode* linknode = hyperlinklist->GetFirst();
++      HyperlinkList::compatibility_iterator linknode = hyperlinklist->GetFirst();
+       while (linknode) {
+         Hyperlink* link = linknode->GetData();
+         wxString Link = link->Link;
+@@ -1490,13 +1490,13 @@
+ }
+ 
+ void TrackPropDlg::OnDeleteLink(wxCommandEvent& event) {
+-  wxHyperlinkListNode* nodeToDelete = NULL;
++  HyperlinkList::compatibility_iterator nodeToDelete = {};
+   wxString findurl = m_pEditedLink->GetURL();
+   wxString findlabel = m_pEditedLink->GetLabel();
+ 
+   wxWindowList kids = m_scrolledWindowLinks->GetChildren();
+   for (unsigned int i = 0; i < kids.GetCount(); i++) {
+-    wxWindowListNode* node = kids.Item(i);
++    wxWindowList::compatibility_iterator node = kids.Item(i);
+     wxWindow* win = node->GetData();
+ 
+     if (win->IsKindOf(CLASSINFO(wxHyperlinkCtrl))) {
+@@ -1516,7 +1516,7 @@
+   HyperlinkList* hyperlinklist = m_pTrack->m_HyperlinkList;
+   //      int len = 0;
+   if (NbrOfLinks > 0) {
+-    wxHyperlinkListNode* linknode = hyperlinklist->GetFirst();
++    HyperlinkList::compatibility_iterator linknode = hyperlinklist->GetFirst();
+     while (linknode) {
+       Hyperlink* link = linknode->GetData();
+       wxString Link = link->Link;
+@@ -1562,7 +1562,7 @@
+       HyperlinkList* hyperlinklist = m_pTrack->m_HyperlinkList;
+       //            int len = 0;
+       if (NbrOfLinks > 0) {
+-        wxHyperlinkListNode* linknode = hyperlinklist->GetFirst();
++        HyperlinkList::compatibility_iterator linknode = hyperlinklist->GetFirst();
+         while (linknode) {
+           Hyperlink* link = linknode->GetData();
+           wxString Link = link->Link;
+--- a/gui/src/chcanv.cpp
++++ b/gui/src/chcanv.cpp
+@@ -3747,7 +3747,7 @@
+     SelectCtx ctx(m_bShowNavobjects, GetCanvasTrueScale(), GetScaleValue());
+     SelectableItemList SelList = pSelect->FindSelectionList(
+         ctx, m_cursor_lat, m_cursor_lon, SELTYPE_ROUTESEGMENT);
+-    wxSelectableItemListNode *node = SelList.GetFirst();
++    SelectableItemList::compatibility_iterator node = SelList.GetFirst();
+     while (node) {
+       SelectItem *pFindSel = node->GetData();
+ 
+@@ -3815,7 +3815,7 @@
+             validActive = true;
+ 
+           if (segShow_point_a != pr->pRoutePointList->GetFirst()->GetData()) {
+-            wxRoutePointListNode *node =
++            RoutePointList::compatibility_iterator node =
+                 (pr->pRoutePointList)->GetFirst()->GetNext();
+             RoutePoint *prp;
+             float dist_to_endleg = 0;
+@@ -3922,7 +3922,7 @@
+     SelectCtx ctx(m_bShowNavobjects, GetCanvasTrueScale(), GetScaleValue());
+     SelectableItemList SelList = pSelect->FindSelectionList(
+         ctx, m_cursor_lat, m_cursor_lon, SELTYPE_TRACKSEGMENT);
+-    wxSelectableItemListNode *node = SelList.GetFirst();
++    SelectableItemList::compatibility_iterator node = SelList.GetFirst();
+     while (node) {
+       SelectItem *pFindSel = node->GetData();
+ 
+@@ -6991,7 +6991,7 @@
+   SelectCtx ctx(m_bShowNavobjects, GetCanvasTrueScale(), GetScaleValue());
+   SelectableItemList SelList = pSelect->FindSelectionList(
+       ctx, m_cursor_lat, m_cursor_lon, SELTYPE_ROUTEPOINT);
+-  wxSelectableItemListNode *node = SelList.GetFirst();
++  SelectableItemList::compatibility_iterator node = SelList.GetFirst();
+   while (node) {
+     pFind = node->GetData();
+ 
+@@ -7399,7 +7399,7 @@
+     SelectCtx ctx(m_bShowNavobjects, GetCanvasTrueScale(), GetScaleValue());
+     SelectableItemList SelList =
+         pSelect->FindSelectionList(ctx, slat, slon, SELTYPE_ROUTEPOINT);
+-    wxSelectableItemListNode *node = SelList.GetFirst();
++    SelectableItemList::compatibility_iterator node = SelList.GetFirst();
+     while (node) {
+       SelectItem *pFindSel = node->GetData();
+ 
+@@ -7496,7 +7496,7 @@
+     if (NULL == m_pSelectedRoute)  // the case where a segment only is selected
+     {
+       //  Choose the first visible route containing segment in the list
+-      wxSelectableItemListNode *node = SelList.GetFirst();
++      SelectableItemList::compatibility_iterator node = SelList.GetFirst();
+       while (node) {
+         SelectItem *pFindSel = node->GetData();
+ 
+@@ -7535,7 +7535,7 @@
+         pSelect->FindSelectionList(ctx, slat, slon, SELTYPE_TRACKSEGMENT);
+ 
+     //  Choose the first visible track containing segment in the list
+-    wxSelectableItemListNode *node = SelList.GetFirst();
++    SelectableItemList::compatibility_iterator node = SelList.GetFirst();
+     while (node) {
+       SelectItem *pFindSel = node->GetData();
+ 
+@@ -7568,7 +7568,7 @@
+           ctx, m_cursor_lat, m_cursor_lon, SELTYPE_CURRENTPOINT);
+ 
+       //      Default is first entry
+-      wxSelectableItemListNode *node = SelList.GetFirst();
++      SelectableItemList::compatibility_iterator node = SelList.GetFirst();
+       pFind = node->GetData();
+       pIDX_best_candidate = (IDX_entry *)(pFind->m_pData1);
+ 
+@@ -7585,7 +7585,7 @@
+           node = node->GetNext();
+         }  // while (node)
+       } else {
+-        wxSelectableItemListNode *node = SelList.GetFirst();
++        SelectableItemList::compatibility_iterator node = SelList.GetFirst();
+         pFind = node->GetData();
+         pIDX_best_candidate = (IDX_entry *)(pFind->m_pData1);
+       }
+@@ -7683,7 +7683,7 @@
+ 
+     SelectableItemList rpSelList =
+         pSelect->FindSelectionList(ctx, zlat, zlon, SELTYPE_ROUTEPOINT);
+-    wxSelectableItemListNode *node = rpSelList.GetFirst();
++    SelectableItemList::compatibility_iterator node = rpSelList.GetFirst();
+     bool b_onRPtarget = false;
+     while (node) {
+       SelectItem *pFind = node->GetData();
+@@ -8127,7 +8127,7 @@
+         SelectItem *pFind = NULL;
+         SelectableItemList SelList = pSelect->FindSelectionList(
+             ctx, m_cursor_lat, m_cursor_lon, SELTYPE_ROUTEPOINT);
+-        wxSelectableItemListNode *node = SelList.GetFirst();
++        SelectableItemList::compatibility_iterator node = SelList.GetFirst();
+         while (node) {
+           pFind = node->GetData();
+           RoutePoint *frp = (RoutePoint *)pFind->m_pData1;
+@@ -8142,7 +8142,7 @@
+         SelectItem *pFind = NULL;
+         SelectableItemList SelList = pSelect->FindSelectionList(
+             ctx, m_cursor_lat, m_cursor_lon, SELTYPE_DRAGHANDLE);
+-        wxSelectableItemListNode *node = SelList.GetFirst();
++        SelectableItemList::compatibility_iterator node = SelList.GetFirst();
+         while (node) {
+           pFind = node->GetData();
+           RoutePoint *frp = (RoutePoint *)pFind->m_pData1;
+@@ -8818,7 +8818,7 @@
+       if (!b_start_rollover && !b_startedit_route) {
+         SelectableItemList SelList = pSelect->FindSelectionList(
+             ctx, m_cursor_lat, m_cursor_lon, SELTYPE_ROUTESEGMENT);
+-        wxSelectableItemListNode *node = SelList.GetFirst();
++        SelectableItemList::compatibility_iterator node = SelList.GetFirst();
+         while (node) {
+           SelectItem *pFindSel = node->GetData();
+ 
+@@ -8835,7 +8835,7 @@
+       if (!b_start_rollover && !b_startedit_route) {
+         SelectableItemList SelList = pSelect->FindSelectionList(
+             ctx, m_cursor_lat, m_cursor_lon, SELTYPE_TRACKSEGMENT);
+-        wxSelectableItemListNode *node = SelList.GetFirst();
++        SelectableItemList::compatibility_iterator node = SelList.GetFirst();
+         while (node) {
+           SelectItem *pFindSel = node->GetData();
+ 
+@@ -10086,7 +10086,7 @@
+   // don't create a new route.
+   if (mergepoints && answer == wxID_YES &&
+       existingWaypointCounter == pasted->GetnPoints()) {
+-    wxRouteListNode *route_node = pRouteList->GetFirst();
++    RouteList::compatibility_iterator route_node = pRouteList->GetFirst();
+     while (route_node) {
+       Route *proute = route_node->GetData();
+ 
+@@ -12169,7 +12169,7 @@
+ void ChartCanvas::DrawAllRoutesInBBox(ocpnDC &dc, LLBBox &BltBBox) {
+   Route *active_route = NULL;
+ 
+-  for (wxRouteListNode *node = pRouteList->GetFirst(); node;
++  for (RouteList::compatibility_iterator node = pRouteList->GetFirst(); node;
+        node = node->GetNext()) {
+     Route *pRouteDraw = node->GetData();
+     if (pRouteDraw->IsActive() || pRouteDraw->IsSelected()) {
+@@ -12189,7 +12189,7 @@
+ void ChartCanvas::DrawActiveRouteInBBox(ocpnDC &dc, LLBBox &BltBBox) {
+   Route *active_route = NULL;
+ 
+-  for (wxRouteListNode *node = pRouteList->GetFirst(); node;
++  for (RouteList::compatibility_iterator node = pRouteList->GetFirst(); node;
+        node = node->GetNext()) {
+     Route *pRouteDraw = node->GetData();
+     if (pRouteDraw->IsActive() || pRouteDraw->IsSelected()) {
+@@ -12203,7 +12203,7 @@
+ void ChartCanvas::DrawAllWaypointsInBBox(ocpnDC &dc, LLBBox &BltBBox) {
+   if (!pWayPointMan) return;
+ 
+-  wxRoutePointListNode *node = pWayPointMan->GetWaypointList()->GetFirst();
++  RoutePointList::compatibility_iterator node = pWayPointMan->GetWaypointList()->GetFirst();
+ 
+   while (node) {
+     RoutePoint *pWP = node->GetData();
+@@ -12249,7 +12249,7 @@
+ 
+   if (!pWayPointMan) return;
+ 
+-  wxRoutePointListNode *node = pWayPointMan->GetWaypointList()->GetFirst();
++  RoutePointList::compatibility_iterator node = pWayPointMan->GetWaypointList()->GetFirst();
+ 
+   while (node) {
+     RoutePoint *pWP = node->GetData();
+--- a/gui/src/cm93.cpp
++++ b/gui/src/cm93.cpp
+@@ -3861,10 +3861,10 @@
+   M_COVR_Desc *ret = NULL;
+   //    Default is to use the first M_COVR, the usual case
+   if (m_CIB.m_cell_mcovr_list.GetCount() == 1) {
+-    wxList_Of_M_COVR_DescNode *node0 = m_CIB.m_cell_mcovr_list.GetFirst();
++    List_Of_M_COVR_Desc::compatibility_iterator node0 = m_CIB.m_cell_mcovr_list.GetFirst();
+     if (node0) ret = node0->GetData();
+   } else {
+-    wxList_Of_M_COVR_DescNode *node = m_CIB.m_cell_mcovr_list.GetFirst();
++    List_Of_M_COVR_Desc::compatibility_iterator node = m_CIB.m_cell_mcovr_list.GetFirst();
+     while (node) {
+       M_COVR_Desc *pmcd = node->GetData();
+ 
+@@ -3885,7 +3885,7 @@
+   wxPoint2DDouble ret(0., 0.);
+ 
+   //    Default is to use the first M_COVR, the usual case
+-  wxList_Of_M_COVR_DescNode *node0 = m_CIB.m_cell_mcovr_list.GetFirst();
++  List_Of_M_COVR_Desc::compatibility_iterator node0 = m_CIB.m_cell_mcovr_list.GetFirst();
+   if (node0) {
+     M_COVR_Desc *pmcd0 = node0->GetData();
+     ret.m_x = pmcd0->transform_WGS84_offset_x;
+@@ -3894,7 +3894,7 @@
+ 
+   //    If there are more than one M_COVR in this cell, need to search
+   if (m_CIB.m_cell_mcovr_list.GetCount() > 1) {
+-    wxList_Of_M_COVR_DescNode *node = m_CIB.m_cell_mcovr_list.GetFirst();
++    List_Of_M_COVR_Desc::compatibility_iterator node = m_CIB.m_cell_mcovr_list.GetFirst();
+     while (node) {
+       M_COVR_Desc *pmcd = node->GetData();
+ 
+--- a/gui/src/concanv.cpp
++++ b/gui/src/concanv.cpp
+@@ -353,7 +353,7 @@
+         float trng = rng;
+ 
+         Route* prt = g_pRouteMan->GetpActiveRoute();
+-        wxRoutePointListNode* node = (prt->pRoutePointList)->GetFirst();
++        RoutePointList::compatibility_iterator node = (prt->pRoutePointList)->GetFirst();
+         RoutePoint* prp;
+ 
+         int n_addflag = 0;
+--- a/gui/src/conn_params_panel.cpp
++++ b/gui/src/conn_params_panel.cpp
+@@ -121,7 +121,7 @@
+ 
+   wxWindowList kids = GetChildren();
+   for (unsigned int i = 0; i < kids.GetCount(); i++) {
+-    wxWindowListNode *node = kids.Item(i);
++    wxWindowList::compatibility_iterator node = kids.Item(i);
+     wxWindow *win = node->GetData();
+     win->SetBackgroundColour(m_boxColour);
+   }
+--- a/gui/src/glChartCanvas.cpp
++++ b/gui/src/glChartCanvas.cpp
+@@ -1564,7 +1564,7 @@
+     TrackGui(*pTrackDraw).Draw(m_pParentCanvas, dc, vp, vp.GetBBox());
+   }
+ 
+-  for (wxRouteListNode *node = pRouteList->GetFirst(); node;
++  for (RouteList::compatibility_iterator node = pRouteList->GetFirst(); node;
+        node = node->GetNext()) {
+     Route *pRouteDraw = node->GetData();
+ 
+@@ -1582,7 +1582,7 @@
+ 
+   /* Waypoints not drawn as part of routes, and not being edited */
+   if (vp.GetBBox().GetValid() && pWayPointMan) {
+-    for (wxRoutePointListNode *pnode =
++    for (RoutePointList::compatibility_iterator pnode =
+              pWayPointMan->GetWaypointList()->GetFirst();
+          pnode; pnode = pnode->GetNext()) {
+       RoutePoint *pWP = pnode->GetData();
+@@ -1604,7 +1604,7 @@
+     // We need Track::Draw() to dynamically render last (ownship) point.
+   }
+ 
+-  for (wxRouteListNode *node = pRouteList->GetFirst(); node;
++  for (RouteList::compatibility_iterator node = pRouteList->GetFirst(); node;
+        node = node->GetNext()) {
+     Route *pRouteDraw = node->GetData();
+ 
+@@ -1630,7 +1630,7 @@
+ 
+   /* Waypoints not drawn as part of routes, which are being edited right now */
+   if (vp.GetBBox().GetValid() && pWayPointMan) {
+-    for (wxRoutePointListNode *pnode =
++    for (RoutePointList::compatibility_iterator pnode =
+              pWayPointMan->GetWaypointList()->GetFirst();
+          pnode; pnode = pnode->GetNext()) {
+       RoutePoint *pWP = pnode->GetData();
+--- a/gui/src/glTextureManager.cpp
++++ b/gui/src/glTextureManager.cpp
+@@ -769,7 +769,7 @@
+     // Look for a matching entry...
+     bool bfound = false;
+     ProgressInfoItem *item;
+-    wxProgressInfoListNode *tnode = progList.GetFirst();
++    ProgressInfoList::compatibility_iterator tnode = progList.GetFirst();
+     while (tnode) {
+       item = tnode->GetData();
+       if (item->file_path == ticket->m_ChartPath) {
+@@ -891,7 +891,7 @@
+     delete ticket->pFact;
+   }
+ 
+-  wxProgressInfoListNode *tnode = progList.GetFirst();
++  ProgressInfoList::compatibility_iterator tnode = progList.GetFirst();
+   while (tnode) {
+     ProgressInfoItem *item = tnode->GetData();
+     if (item->file_path == ticket->m_ChartPath) item->file_path = _T("");
+@@ -958,7 +958,7 @@
+   if (!b_nolimit) {
+     if (todo_list.GetCount() >= 50) {
+       // remove last job which is least important
+-      wxJobListNode *node = todo_list.GetLast();
++      JobList::compatibility_iterator node = todo_list.GetLast();
+       JobTicket *ticket = node->GetData();
+       todo_list.DeleteNode(node);
+       delete ticket;
+@@ -966,7 +966,7 @@
+ 
+     //  Avoid adding duplicate jobs, i.e. the same chart_path, and the same
+     //  rectangle
+-    wxJobListNode *node = todo_list.GetFirst();
++    JobList::compatibility_iterator node = todo_list.GetFirst();
+     while (node) {
+       JobTicket *ticket = node->GetData();
+       if ((ticket->m_ChartPath == chart_path) && (ticket->m_rect == rect)) {
+@@ -981,7 +981,7 @@
+     }
+ 
+     // avoid duplicate worker jobs
+-    wxJobListNode *tnode = running_list.GetFirst();
++    JobList::compatibility_iterator tnode = running_list.GetFirst();
+     while (tnode) {
+       JobTicket *ticket = tnode->GetData();
+       if (ticket->m_rect == rect && ticket->m_ChartPath == chart_path) {
+@@ -1044,7 +1044,7 @@
+ }
+ 
+ bool glTextureManager::StartTopJob() {
+-  wxJobListNode *node = todo_list.GetFirst();
++  JobList::compatibility_iterator node = todo_list.GetFirst();
+   if (!node) return false;
+ 
+   JobTicket *ticket = node->GetData();
+@@ -1099,7 +1099,7 @@
+ 
+ bool glTextureManager::AsJob(wxString const &chart_path) const {
+   if (chart_path.Len()) {
+-    wxJobListNode *tnode = running_list.GetFirst();
++    JobList::compatibility_iterator tnode = running_list.GetFirst();
+     while (tnode) {
+       JobTicket *ticket = tnode->GetData();
+       if (ticket->m_ChartPath.IsSameAs(chart_path)) {
+@@ -1114,7 +1114,7 @@
+ void glTextureManager::PurgeJobList(wxString chart_path) {
+   if (chart_path.Len()) {
+     //  Remove all pending jobs relating to the passed chart path
+-    wxJobListNode *next, *tnode = todo_list.GetFirst();
++    JobList::compatibility_iterator next, tnode = todo_list.GetFirst();
+     while (tnode) {
+       JobTicket *ticket = tnode->GetData();
+       next = tnode->GetNext();
+@@ -1127,7 +1127,7 @@
+       tnode = next;
+     }
+ 
+-    wxJobListNode *node = running_list.GetFirst();
++    JobList::compatibility_iterator node = running_list.GetFirst();
+     while (node) {
+       JobTicket *ticket = node->GetData();
+       if (ticket->m_ChartPath.IsSameAs(chart_path)) {
+@@ -1140,7 +1140,7 @@
+       printf("Pool:  Purge, todo count: %lu\n",
+              (long unsigned)todo_list.GetCount());
+   } else {
+-    wxJobListNode *node = todo_list.GetFirst();
++    JobList::compatibility_iterator node = todo_list.GetFirst();
+     while (node) {
+       JobTicket *ticket = node->GetData();
+       delete ticket;
+@@ -1158,7 +1158,7 @@
+ }
+ 
+ void glTextureManager::ClearJobList() {
+-  wxJobListNode *node = todo_list.GetFirst();
++  JobList::compatibility_iterator node = todo_list.GetFirst();
+   while (node) {
+     JobTicket *ticket = node->GetData();
+     delete ticket;
+--- a/gui/src/kml.cpp
++++ b/gui/src/kml.cpp
+@@ -477,7 +477,7 @@
+   std::stringstream lineStringCoords;
+ 
+   RoutePointList* pointList = route->pRoutePointList;
+-  wxRoutePointListNode* pointnode = pointList->GetFirst();
++  RoutePointList::compatibility_iterator pointnode = pointList->GetFirst();
+   RoutePoint* routepoint;
+ 
+   while (pointnode) {
+--- a/gui/src/navutil.cpp
++++ b/gui/src/navutil.cpp
+@@ -3082,7 +3082,7 @@
+     // WPTs
+     int ic = 1;
+ 
+-    wxRoutePointListNode *node = pWayPointMan->GetWaypointList()->GetFirst();
++    RoutePointList::compatibility_iterator node = pWayPointMan->GetWaypointList()->GetFirst();
+     RoutePoint *pr;
+     while (node) {
+       if (pprog && !(ic % progStep)) {
+@@ -3106,7 +3106,7 @@
+       node = node->GetNext();
+     }
+     // RTEs and TRKs
+-    wxRouteListNode *node1 = pRouteList->GetFirst();
++    RouteList::compatibility_iterator node1 = pRouteList->GetFirst();
+     while (node1) {
+       Route *pRoute = node1->GetData();
+ 
+@@ -3647,7 +3647,7 @@
+ 
+   wxWindowList kids = ctrl->GetChildren();
+   for (unsigned int i = 0; i < kids.GetCount(); i++) {
+-    wxWindowListNode *node = kids.Item(i);
++    wxWindowList::compatibility_iterator node = kids.Item(i);
+     wxWindow *win = node->GetData();
+ 
+     if (win->IsKindOf(CLASSINFO(wxListBox)) ||
+--- a/gui/src/ocpn_frame.cpp
++++ b/gui/src/ocpn_frame.cpp
+@@ -809,7 +809,7 @@
+   // delete pCurrentStack;
+ 
+   //      Free the Route List
+-  wxRouteListNode *node = pRouteList->GetFirst();
++  RouteList::compatibility_iterator node = pRouteList->GetFirst();
+ 
+   while (node) {
+     Route *pRouteDelete = node->GetData();
+@@ -1648,7 +1648,7 @@
+       //    First, delete any single anchorage waypoint closer than 0.25 NM from
+       //    this point This will prevent clutter and database congestion....
+ 
+-      wxRoutePointListNode *node = pWayPointMan->GetWaypointList()->GetFirst();
++      RoutePointList::compatibility_iterator node = pWayPointMan->GetWaypointList()->GetFirst();
+       while (node) {
+         RoutePoint *pr = node->GetData();
+         if (pr->GetName().StartsWith(_T("Anchorage"))) {
+@@ -6496,7 +6496,7 @@
+           w[i][_T("Description")] = (*itp)->GetDescription();
+           w[i][_T("GUID")] = (*itp)->m_GUID;
+           w[i][_T("ArrivalRadius")] = (*itp)->GetWaypointArrivalRadius();
+-          wxHyperlinkListNode *node = (*itp)->m_HyperlinkList->GetFirst();
++          HyperlinkList::compatibility_iterator node = (*itp)->m_HyperlinkList->GetFirst();
+           if (node) {
+             int n = 1;
+             while (node) {
+--- a/gui/src/options.cpp
++++ b/gui/src/options.cpp
+@@ -764,14 +764,14 @@
+ }
+ 
+ void OCPNCheckedListCtrl::Check(int index, bool val) {
+-  CBList::Node* node = m_list.Item(index);
++  CBList::compatibility_iterator node = m_list.Item(index);
+   wxCheckBox* cb = node->GetData();
+ 
+   if (cb) cb->SetValue(val);
+ }
+ 
+ bool OCPNCheckedListCtrl::IsChecked(int index) {
+-  CBList::Node* node = m_list.Item(index);
++  CBList::compatibility_iterator node = m_list.Item(index);
+   wxCheckBox* cb = node->GetData();
+ 
+   if (cb)
+@@ -2704,7 +2704,7 @@
+   if (m_scrollWinConfigList) {
+     wxWindowList kids = m_scrollWinConfigList->GetChildren();
+     for (unsigned int i = 0; i < kids.GetCount(); i++) {
+-      wxWindowListNode* node = kids.Item(i);
++      wxWindowList::compatibility_iterator node = kids.Item(i);
+       wxWindow* win = node->GetData();
+       wxPanel* pcp = wxDynamicCast(win, wxPanel);
+       if (pcp) {
+@@ -2734,7 +2734,7 @@
+       //  Set mouse handler for children of the panel, too.
+       wxWindowList kids = pp->GetChildren();
+       for (unsigned int i = 0; i < kids.GetCount(); i++) {
+-        wxWindowListNode* node = kids.Item(i);
++        wxWindowList::compatibility_iterator node = kids.Item(i);
+         wxWindow* win = node->GetData();
+         win->Connect(wxEVT_LEFT_DOWN,
+                      wxMouseEventHandler(options::OnConfigMouseSelected), NULL,
+@@ -2820,7 +2820,7 @@
+   if (m_scrollWinConfigList) {
+     wxWindowList kids = m_scrollWinConfigList->GetChildren();
+     for (unsigned int i = 0; i < kids.GetCount(); i++) {
+-      wxWindowListNode* node = kids.Item(i);
++      wxWindowList::compatibility_iterator node = kids.Item(i);
+       wxWindow* win = node->GetData();
+       wxPanel* pcp = wxDynamicCast(win, wxPanel);
+       if (pcp) {
+@@ -2862,7 +2862,7 @@
+     if (m_scrollWinConfigList) {
+       wxWindowList kids = m_scrollWinConfigList->GetChildren();
+       for (unsigned int i = 0; i < kids.GetCount(); i++) {
+-        wxWindowListNode* node = kids.Item(i);
++        wxWindowList::compatibility_iterator node = kids.Item(i);
+         wxWindow* win = node->GetData();
+         wxPanel* panel = wxDynamicCast(win, wxPanel);
+         if (panel) {
+--- a/gui/src/pluginmanager.cpp
++++ b/gui/src/pluginmanager.cpp
+@@ -3148,7 +3148,7 @@
+   if (src->m_HyperlinkList == nullptr) return;
+ 
+   if (src->m_HyperlinkList->GetCount() > 0) {
+-    wxPlugin_HyperlinkListNode* linknode = src->m_HyperlinkList->GetFirst();
++    Plugin_HyperlinkList::compatibility_iterator linknode = src->m_HyperlinkList->GetFirst();
+     while (linknode) {
+       Plugin_Hyperlink* link = linknode->GetData();
+ 
+@@ -3170,7 +3170,7 @@
+   //  GUID
+   //  Make sure that this GUID is indeed unique in the Routepoint list
+   bool b_unique = true;
+-  wxRoutePointListNode* prpnode = pWayPointMan->GetWaypointList()->GetFirst();
++  RoutePointList::compatibility_iterator prpnode = pWayPointMan->GetWaypointList()->GetFirst();
+   while (prpnode) {
+     RoutePoint* prp = prpnode->GetData();
+ 
+@@ -3252,7 +3252,7 @@
+     if (pwaypoint->m_HyperlinkList) {
+       prp->m_HyperlinkList->Clear();
+       if (pwaypoint->m_HyperlinkList->GetCount() > 0) {
+-        wxPlugin_HyperlinkListNode* linknode =
++        Plugin_HyperlinkList::compatibility_iterator linknode =
+             pwaypoint->m_HyperlinkList->GetFirst();
+         while (linknode) {
+           Plugin_Hyperlink* link = linknode->GetData();
+@@ -3311,7 +3311,7 @@
+   if (src->m_HyperlinkList->GetCount() > 0) {
+     dst->m_HyperlinkList = new Plugin_HyperlinkList;
+ 
+-    wxHyperlinkListNode* linknode = src->m_HyperlinkList->GetFirst();
++    HyperlinkList::compatibility_iterator linknode = src->m_HyperlinkList->GetFirst();
+     while (linknode) {
+       Hyperlink* link = linknode->GetData();
+ 
+@@ -3342,7 +3342,7 @@
+   wxArrayString result;
+   RoutePointList* list = pWayPointMan->GetWaypointList();
+ 
+-  wxRoutePointListNode* prpnode = list->GetFirst();
++  RoutePointList::compatibility_iterator prpnode = list->GetFirst();
+   while (prpnode) {
+     RoutePoint* prp = prpnode->GetData();
+     result.Add(prp->m_GUID);
+@@ -3357,7 +3357,7 @@
+   wxArrayString result;
+   RouteList* list = pRouteList;
+ 
+-  wxRouteListNode* prpnode = list->GetFirst();
++  RouteList::compatibility_iterator prpnode = list->GetFirst();
+   while (prpnode) {
+     Route* proute = prpnode->GetData();
+     result.Add(proute->m_GUID);
+@@ -3381,7 +3381,7 @@
+   wxArrayString result;
+   RoutePointList* list = pWayPointMan->GetWaypointList();
+ 
+-  wxRoutePointListNode* prpnode = list->GetFirst();
++  RoutePointList::compatibility_iterator prpnode = list->GetFirst();
+   while (prpnode) {
+     RoutePoint* prp = prpnode->GetData();
+     switch (req) {
+@@ -3406,7 +3406,7 @@
+   wxArrayString result;
+   RouteList* list = pRouteList;
+ 
+-  wxRouteListNode* prpnode = list->GetFirst();
++  RouteList::compatibility_iterator prpnode = list->GetFirst();
+   while (prpnode) {
+     Route* proute = prpnode->GetData();
+     switch (req) {
+@@ -3464,7 +3464,7 @@
+   int ip = 0;
+   wxDateTime plannedDeparture;
+ 
+-  wxPlugin_WaypointListNode* pwpnode = proute->pWaypointList->GetFirst();
++  Plugin_WaypointList::compatibility_iterator pwpnode = proute->pWaypointList->GetFirst();
+   while (pwpnode) {
+     pwp = pwpnode->GetData();
+ 
+@@ -3549,7 +3549,7 @@
+   TrackPoint* pWP_src = 0;
+   int ip = 0;
+ 
+-  wxPlugin_WaypointListNode* pwpnode = ptrack->pWaypointList->GetFirst();
++  Plugin_WaypointList::compatibility_iterator pwpnode = ptrack->pWaypointList->GetFirst();
+   while (pwpnode) {
+     pwp = pwpnode->GetData();
+ 
+@@ -4104,7 +4104,7 @@
+ 
+   wxWindowList kids = GetChildren();
+   for (unsigned int i = 0; i < kids.GetCount(); i++) {
+-    wxWindowListNode* node = kids.Item(i);
++    wxWindowList::compatibility_iterator node = kids.Item(i);
+     wxWindow* win = node->GetData();
+     PluginPanel* pp = dynamic_cast<PluginPanel*>(win);
+     if (pp) win->Destroy();
+@@ -7285,7 +7285,7 @@
+ 
+   // PlugIn_Waypoint *pwp;
+   RoutePoint* src_wp;
+-  wxRoutePointListNode* node = route->pRoutePointList->GetFirst();
++  RoutePointList::compatibility_iterator node = route->pRoutePointList->GetFirst();
+ 
+   while (node) {
+     src_wp = node->GetData();
+@@ -7516,10 +7516,10 @@
+   if (!pWP) return 0;
+ 
+   int nCount = 0;
+-  wxRouteListNode* node = pRouteList->GetFirst();
++  RouteList::compatibility_iterator node = pRouteList->GetFirst();
+   while (node) {
+     Route* proute = node->GetData();
+-    wxRoutePointListNode* pnode = (proute->pRoutePointList)->GetFirst();
++    RoutePointList::compatibility_iterator pnode = (proute->pRoutePointList)->GetFirst();
+     while (pnode) {
+       RoutePoint* prp = pnode->GetData();
+       if (prp == pWP) nCount++;
+@@ -7570,7 +7570,7 @@
+   if (src->m_HyperlinkList->GetCount() > 0) {
+     dst->m_HyperlinkList = new Plugin_HyperlinkList;
+ 
+-    wxHyperlinkListNode* linknode = src->m_HyperlinkList->GetFirst();
++    HyperlinkList::compatibility_iterator linknode = src->m_HyperlinkList->GetFirst();
+     while (linknode) {
+       Hyperlink* link = linknode->GetData();
+ 
+@@ -7603,7 +7603,7 @@
+   if (src->m_HyperlinkList == nullptr) return;
+ 
+   if (src->m_HyperlinkList->GetCount() > 0) {
+-    wxPlugin_HyperlinkListNode* linknode = src->m_HyperlinkList->GetFirst();
++    Plugin_HyperlinkList::compatibility_iterator linknode = src->m_HyperlinkList->GetFirst();
+     while (linknode) {
+       Plugin_Hyperlink* link = linknode->GetData();
+ 
+@@ -7667,7 +7667,7 @@
+   //  GUID
+   //  Make sure that this GUID is indeed unique in the Routepoint list
+   bool b_unique = true;
+-  wxRoutePointListNode* prpnode = pWayPointMan->GetWaypointList()->GetFirst();
++  RoutePointList::compatibility_iterator prpnode = pWayPointMan->GetWaypointList()->GetFirst();
+   while (prpnode) {
+     RoutePoint* prp = prpnode->GetData();
+ 
+@@ -7718,7 +7718,7 @@
+     if (pwaypoint->m_HyperlinkList) {
+       prp->m_HyperlinkList->Clear();
+       if (pwaypoint->m_HyperlinkList->GetCount() > 0) {
+-        wxPlugin_HyperlinkListNode* linknode =
++        Plugin_HyperlinkList::compatibility_iterator linknode =
+             pwaypoint->m_HyperlinkList->GetFirst();
+         while (linknode) {
+           Plugin_Hyperlink* link = linknode->GetData();
+@@ -7774,7 +7774,7 @@
+   int ip = 0;
+   wxDateTime plannedDeparture;
+ 
+-  wxPlugin_WaypointExListNode* pwpnode = proute->pWaypointList->GetFirst();
++  Plugin_WaypointExList::compatibility_iterator pwpnode = proute->pWaypointList->GetFirst();
+   while (pwpnode) {
+     pwaypointex = pwpnode->GetData();
+ 
+@@ -7863,7 +7863,7 @@
+ 
+   // PlugIn_Waypoint *pwp;
+   RoutePoint* src_wp;
+-  wxRoutePointListNode* node = route->pRoutePointList->GetFirst();
++  RoutePointList::compatibility_iterator node = route->pRoutePointList->GetFirst();
+ 
+   while (node) {
+     src_wp = node->GetData();
+--- a/gui/src/route_gui.cpp
++++ b/gui/src/route_gui.cpp
+@@ -98,7 +98,7 @@
+   wxPoint rpt1, rpt2;
+   if (m_route.m_bVisible) DrawPointWhich(dc, canvas, 1, &rpt1);
+ 
+-  wxRoutePointListNode *node = m_route.pRoutePointList->GetFirst();
++  RoutePointList::compatibility_iterator node = m_route.pRoutePointList->GetFirst();
+   RoutePoint *prp1 = node->GetData();
+   node = node->GetNext();
+ 
+@@ -347,7 +347,7 @@
+     DrawGLRouteLines(vp, canvas, dc);
+ 
+   /*  Route points  */
+-  for (wxRoutePointListNode *node = m_route.pRoutePointList->GetFirst(); node;
++  for (RoutePointList::compatibility_iterator node = m_route.pRoutePointList->GetFirst(); node;
+        node = node->GetNext()) {
+     RoutePoint *prp = node->GetData();
+     // Inflate the bounding box a bit to ensure full drawing in accelerated pan
+@@ -422,7 +422,7 @@
+   /* direction arrows.. could probably be further optimized for opengl */
+   dc.SetPen(*wxThePenList->FindOrCreatePen(col, 1, wxPENSTYLE_SOLID));
+ 
+-  wxRoutePointListNode *node = m_route.pRoutePointList->GetFirst();
++  RoutePointList::compatibility_iterator node = m_route.pRoutePointList->GetFirst();
+   wxPoint rpt1, rpt2;
+   while (node) {
+     RoutePoint *prp = node->GetData();
+@@ -446,7 +446,7 @@
+   wxPoint2DDouble r1;
+   wxPoint2DDouble lastpoint;
+ 
+-  wxRoutePointListNode *node = m_route.pRoutePointList->GetFirst();
++  RoutePointList::compatibility_iterator node = m_route.pRoutePointList->GetFirst();
+   RoutePoint *prp2 = node->GetData();
+   canvas->GetDoubleCanvasPointPix(prp2->m_lat, prp2->m_lon, &lastpoint);
+ 
+@@ -566,7 +566,7 @@
+   // always be fully contained within the resulting rectangle.
+   // Can we prove this?
+   if (m_route.m_bVisible) {
+-    wxRoutePointListNode *node = m_route.pRoutePointList->GetFirst();
++    RoutePointList::compatibility_iterator node = m_route.pRoutePointList->GetFirst();
+     while (node) {
+       RoutePoint *prp2 = node->GetData();
+       bool blink_save = prp2->m_bBlink;
+--- a/gui/src/routemanagerdialog.cpp
++++ b/gui/src/routemanagerdialog.cpp
+@@ -2378,7 +2378,7 @@
+ 
+   m_pWptListCtrl->DeleteAllItems();
+ 
+-  wxRoutePointListNode *node = pWayPointMan->GetWaypointList()->GetFirst();
++  RoutePointList::compatibility_iterator node = pWayPointMan->GetWaypointList()->GetFirst();
+ 
+   int index = 0;
+   bool b_anyHidden = false;
+@@ -3045,10 +3045,10 @@
+   }
+ 
+   // Process Tracks and Routes in this layer
+-  wxRouteListNode *node1 = pRouteList->GetFirst();
++  RouteList::compatibility_iterator node1 = pRouteList->GetFirst();
+   while (node1) {
+     Route *pRoute = node1->GetData();
+-    wxRouteListNode *next_node = node1->GetNext();
++    RouteList::compatibility_iterator next_node = node1->GetNext();
+     if (pRoute->m_bIsInLayer && (pRoute->m_LayerID == layer->m_LayerID)) {
+       pRoute->m_bIsInLayer = false;
+       pRoute->m_LayerID = 0;
+@@ -3066,8 +3066,8 @@
+   }
+ 
+   // Process waypoints in this layer
+-  wxRoutePointListNode *node = pWayPointMan->GetWaypointList()->GetFirst();
+-  wxRoutePointListNode *node3;
++  RoutePointList::compatibility_iterator node = pWayPointMan->GetWaypointList()->GetFirst();
++  RoutePointList::compatibility_iterator node3;
+ 
+   while (node) {
+     node3 = node->GetNext();
+@@ -3080,7 +3080,7 @@
+     }
+ 
+     node = node3;
+-    node3 = NULL;
++    node3 = {};
+   }
+ 
+   if (g_pMarkInfoDialog) {
+@@ -3115,7 +3115,7 @@
+ 
+ void RouteManagerDialog::ToggleLayerContentsOnChart(Layer *layer) {
+   // Process Tracks and Routes in this layer
+-  wxRouteListNode *node1 = pRouteList->GetFirst();
++  RouteList::compatibility_iterator node1 = pRouteList->GetFirst();
+   while (node1) {
+     Route *pRoute = node1->GetData();
+     if (pRoute->m_bIsInLayer && (pRoute->m_LayerID == layer->m_LayerID)) {
+@@ -3130,7 +3130,7 @@
+   }
+ 
+   // Process waypoints in this layer
+-  wxRoutePointListNode *node = pWayPointMan->GetWaypointList()->GetFirst();
++  RoutePointList::compatibility_iterator node = pWayPointMan->GetWaypointList()->GetFirst();
+ 
+   while (node) {
+     RoutePoint *rp = node->GetData();
+@@ -3165,11 +3165,11 @@
+ 
+ void RouteManagerDialog::ToggleLayerContentsNames(Layer *layer) {
+   // Process Tracks and Routes in this layer
+-  wxRouteListNode *node1 = pRouteList->GetFirst();
++  RouteList::compatibility_iterator node1 = pRouteList->GetFirst();
+   while (node1) {
+     Route *pRoute = node1->GetData();
+     if (pRoute->m_bIsInLayer && (pRoute->m_LayerID == layer->m_LayerID)) {
+-      wxRoutePointListNode *node = pRoute->pRoutePointList->GetFirst();
++      RoutePointList::compatibility_iterator node = pRoute->pRoutePointList->GetFirst();
+       RoutePoint *prp1 = node->GetData();
+       while (node) {
+         if (layer->HasVisibleNames() == wxCHK_UNDETERMINED) {
+@@ -3184,7 +3184,7 @@
+   }
+ 
+   // Process waypoints in this layer
+-  wxRoutePointListNode *node = pWayPointMan->GetWaypointList()->GetFirst();
++  RoutePointList::compatibility_iterator node = pWayPointMan->GetWaypointList()->GetFirst();
+ 
+   while (node) {
+     RoutePoint *rp = node->GetData();
+@@ -3222,7 +3222,7 @@
+   ::wxBeginBusyCursor();
+ 
+   // Process Tracks and Routes in this layer
+-  wxRouteListNode *node1 = pRouteList->GetFirst();
++  RouteList::compatibility_iterator node1 = pRouteList->GetFirst();
+   while (node1) {
+     Route *pRoute = node1->GetData();
+     if (pRoute->m_bIsInLayer && (pRoute->m_LayerID == layer->m_LayerID)) {
+@@ -3240,7 +3240,7 @@
+   //  n.b.  If the waypoint belongs to a track, and is not shared, then do not
+   //  list it. This is a performance optimization, allowing large track support.
+ 
+-  wxRoutePointListNode *node = pWayPointMan->GetWaypointList()->GetFirst();
++  RoutePointList::compatibility_iterator node = pWayPointMan->GetWaypointList()->GetFirst();
+ 
+   while (node) {
+     RoutePoint *rp = node->GetData();
+--- a/gui/src/s57chart.cpp
++++ b/gui/src/s57chart.cpp
+@@ -5597,7 +5597,7 @@
+   S57Light *curLight = nullptr;
+   wxFileName file;
+ 
+-  for (ListOfObjRazRules::Node *node = rule_list->GetLast(); node;
++  for (ListOfObjRazRules::compatibility_iterator node = rule_list->GetLast(); node;
+        node = node->GetPrevious()) {
+     ObjRazRules *current = node->GetData();
+     positionString.Clear();
+@@ -6666,8 +6666,8 @@
+     int n_attr = 0;
+     wxArrayOfS57attVal *attValArray = NULL;
+ 
+-    ListOfObjRazRules::Node *snode = NULL;
+-    ListOfPI_S57Obj::Node *pnode = NULL;
++    ListOfObjRazRules::compatibility_iterator snode = {};
++    ListOfPI_S57Obj::compatibility_iterator pnode = {};
+ 
+     if (Chs57 && rule_list)
+       snode = rule_list->GetLast();
+--- a/gui/src/update_mgr.cpp
++++ b/gui/src/update_mgr.cpp
+@@ -493,7 +493,7 @@
+   int calcWidth = 0;
+   wxWindowList& kids = m_scrwin->GetChildren();
+   for (unsigned int i = 0; i < kids.GetCount(); i++) {
+-    wxWindowListNode* node = kids.Item(i);
++    wxWindowList::compatibility_iterator node = kids.Item(i);
+     wxWindow* win = node->GetData();
+ 
+     if (win && win->IsKindOf(CLASSINFO(PluginTextPanel))) {
+--- a/gui/src/waypointman_gui.cpp
++++ b/gui/src/waypointman_gui.cpp
+@@ -702,7 +702,7 @@
+ void WayPointmanGui::ReloadRoutepointIcons() {
+   //    Iterate on the RoutePoint list, requiring each to reload icon
+ 
+-  wxRoutePointListNode *node = m_waypoint_man.m_pWayPointList->GetFirst();
++  RoutePointList::compatibility_iterator node = m_waypoint_man.m_pWayPointList->GetFirst();
+   while (node) {
+     RoutePoint *pr = node->GetData();
+     pr->ReLoadIcon();
+--- a/libs/nmea0183/src/nmea0183.cpp
++++ b/libs/nmea0183/src/nmea0183.cpp
+@@ -301,7 +301,7 @@
+ 
+ //          Traverse the response list to find a mnemonic match
+ 
+-       wxMRLNode *node = response_table.GetFirst();
++       MRL::compatibility_iterator node = response_table.GetFirst();
+ 
+        int comparison  = 0;
+ 
+@@ -351,7 +351,7 @@
+ {
+     wxArrayString ret;
+ 
+-    wxMRLNode *node = response_table.GetFirst();
++    MRL::compatibility_iterator node = response_table.GetFirst();
+ 
+     while(node)
+     {
+--- a/libs/s52plib/src/s52plib.cpp
++++ b/libs/s52plib/src/s52plib.cpp
+@@ -2310,7 +2310,7 @@
+ bool s52plib::CheckTextRectList(const wxRect &test_rect, S52_TextC *ptext) {
+   //    Iterate over the current object list, looking at rText
+ 
+-  for (TextObjList::Node *node = m_textObjList.GetFirst(); node;
++  for (TextObjList::compatibility_iterator node = m_textObjList.GetFirst(); node;
+        node = node->GetNext()) {
+     wxRect *pcurrent_rect = &(node->GetData()->rText);
+ 
+@@ -2514,7 +2514,7 @@
+     if (m_bDeClutterText) {
+       if (bwas_drawn) {
+         bool b_found = false;
+-        for (TextObjList::Node *node = m_textObjList.GetFirst(); node;
++        for (TextObjList::compatibility_iterator node = m_textObjList.GetFirst(); node;
+              node = node->GetNext()) {
+           S52_TextC *oc = node->GetData();
+ 
+@@ -10020,8 +10020,8 @@
+   //        2.. Remove any list elements that are off screen after applied
+   //        offset
+ 
+-  TextObjList::Node *node = m_textObjList.GetFirst();
+-  TextObjList::Node *next;
++  TextObjList::compatibility_iterator node = m_textObjList.GetFirst();
++  TextObjList::compatibility_iterator next;
+   while (node) {
+     next = node->GetNext();
+     wxRect *pcurrent = &(node->GetData()->rText);
+--- a/model/src/comm_n0183_output.cpp
++++ b/model/src/comm_n0183_output.cpp
+@@ -544,7 +544,7 @@
+ 
+     // Send out the waypoints, in order
+     if (bsend_waypoints) {
+-      wxRoutePointListNode* node = pr->pRoutePointList->GetFirst();
++      RoutePointList::compatibility_iterator node = pr->pRoutePointList->GetFirst();
+ 
+       int ip = 1;
+       while (node) {
+--- a/model/src/garmin_wrapper.cpp
++++ b/model/src/garmin_wrapper.cpp
+@@ -105,7 +105,7 @@
+   //    Now fill in the useful elements
+   for (int i = 0; i < nPoints; i++) {
+     GPS_PWay pway = ppway[i];
+-    wxRoutePointListNode *node = wplist->Item(i);
++    RoutePointList::compatibility_iterator node = wplist->Item(i);
+     RoutePoint *prp = node->GetData();
+ 
+     Garmin_GPS_PrepareWptData(pway, prp);
+@@ -165,7 +165,7 @@
+   //    Elements 1..n are waypoints
+   for (int i = 1; i < *size; i++) {
+     GPS_PWay pway = ppway[i];
+-    wxRoutePointListNode *node = wplist->Item(i - 1);
++    RoutePointList::compatibility_iterator node = wplist->Item(i - 1);
+     RoutePoint *prp = node->GetData();
+ 
+     Garmin_GPS_PrepareWptData(pway, prp);
+@@ -221,7 +221,7 @@
+     if (i % 2 == 1) /* Odd */
+     {
+       GPS_PWay pway = ppway[i];
+-      wxRoutePointListNode *node = wplist->Item((i - 1) / 2);
++      RoutePointList::compatibility_iterator node = wplist->Item((i - 1) / 2);
+       RoutePoint *prp = node->GetData();
+ 
+       Garmin_GPS_PrepareWptData(pway, prp);
+--- a/model/src/nav_object_database.cpp
++++ b/model/src/nav_object_database.cpp
+@@ -689,7 +689,7 @@
+   if (flags & OUT_HYPERLINKS) {
+     HyperlinkList *linklist = pr->m_HyperlinkList;
+     if (linklist && linklist->GetCount()) {
+-      wxHyperlinkListNode *linknode = linklist->GetFirst();
++      HyperlinkList::compatibility_iterator linknode = linklist->GetFirst();
+       while (linknode) {
+         Hyperlink *link = linknode->GetData();
+ 
+@@ -864,7 +864,7 @@
+   // Hyperlinks
+   HyperlinkList *linklist = pTrack->m_HyperlinkList;
+   if (linklist && linklist->GetCount()) {
+-    wxHyperlinkListNode *linknode = linklist->GetFirst();
++    HyperlinkList::compatibility_iterator linknode = linklist->GetFirst();
+     while (linknode) {
+       Hyperlink *link = linknode->GetData();
+ 
+@@ -977,7 +977,7 @@
+   // Hyperlinks
+   HyperlinkList *linklist = pRoute->m_HyperlinkList;
+   if (linklist && linklist->GetCount()) {
+-    wxHyperlinkListNode *linknode = linklist->GetFirst();
++    HyperlinkList::compatibility_iterator linknode = linklist->GetFirst();
+     while (linknode) {
+       Hyperlink *link = linknode->GetData();
+ 
+@@ -1072,7 +1072,7 @@
+   }
+ 
+   RoutePointList *pRoutePointList = pRoute->pRoutePointList;
+-  wxRoutePointListNode *node2 = pRoutePointList->GetFirst();
++  RoutePointList::compatibility_iterator node2 = pRoutePointList->GetFirst();
+   RoutePoint *prp;
+ 
+   while (node2) {
+@@ -1107,7 +1107,7 @@
+     float prev_rlat = 0., prev_rlon = 0.;
+     RoutePoint *prev_pConfPoint = NULL;
+ 
+-    wxRoutePointListNode *node = pTentRoute->pRoutePointList->GetFirst();
++    RoutePointList::compatibility_iterator node = pTentRoute->pRoutePointList->GetFirst();
+     while (node) {
+       RoutePoint *prp = node->GetData();
+ 
+@@ -1126,7 +1126,7 @@
+     }
+   } else {
+     // walk the route, deleting points used only by this route
+-    wxRoutePointListNode *pnode = (pTentRoute->pRoutePointList)->GetFirst();
++    RoutePointList::compatibility_iterator pnode = (pTentRoute->pRoutePointList)->GetFirst();
+     while (pnode) {
+       RoutePoint *prp = pnode->GetData();
+ 
+@@ -1237,7 +1237,7 @@
+   float prev_rlat = 0., prev_rlon = 0.;
+   RoutePoint *prev_pConfPoint = NULL;
+ 
+-  wxRoutePointListNode *node = pTentRoute->pRoutePointList->GetFirst();
++  RoutePointList::compatibility_iterator node = pTentRoute->pRoutePointList->GetFirst();
+   while (node) {
+     RoutePoint *prp = node->GetData();
+ 
+@@ -1279,11 +1279,11 @@
+ }
+ 
+ Route *FindRouteContainingWaypoint(RoutePoint *pWP) {
+-  wxRouteListNode *node = pRouteList->GetFirst();
++  RouteList::compatibility_iterator node = pRouteList->GetFirst();
+   while (node) {
+     Route *proute = node->GetData();
+ 
+-    wxRoutePointListNode *pnode = (proute->pRoutePointList)->GetFirst();
++    RoutePointList::compatibility_iterator pnode = (proute->pRoutePointList)->GetFirst();
+     while (pnode) {
+       RoutePoint *prp = pnode->GetData();
+       if (prp == pWP) return proute;
+@@ -1303,7 +1303,7 @@
+ 
+   if (!pWayPointMan) return false;
+ 
+-  wxRoutePointListNode *node = pWayPointMan->GetWaypointList()->GetFirst();
++  RoutePointList::compatibility_iterator node = pWayPointMan->GetWaypointList()->GetFirst();
+ 
+   RoutePoint *pr;
+ 
+@@ -1327,7 +1327,7 @@
+   // Routes
+   if (!pRouteList) return false;
+ 
+-  wxRouteListNode *node1 = pRouteList->GetFirst();
++  RouteList::compatibility_iterator node1 = pRouteList->GetFirst();
+   while (node1) {
+     Route *pRoute = node1->GetData();
+ 
+@@ -1405,7 +1405,7 @@
+ void NavObjectCollection1::AddGPXRoutesList(RouteList *pRoutes) {
+   SetRootGPXNode();
+ 
+-  wxRouteListNode *pRoute = pRoutes->GetFirst();
++  RouteList::compatibility_iterator pRoute = pRoutes->GetFirst();
+   while (pRoute) {
+     Route *pRData = pRoute->GetData();
+     AddGPXRoute(pRData);
+@@ -1424,7 +1424,7 @@
+ bool NavObjectCollection1::AddGPXPointsList(RoutePointList *pRoutePoints) {
+   SetRootGPXNode();
+ 
+-  wxRoutePointListNode *pRoutePointNode = pRoutePoints->GetFirst();
++  RoutePointList::compatibility_iterator pRoutePointNode = pRoutePoints->GetFirst();
+   while (pRoutePointNode) {
+     RoutePoint *pRP = pRoutePointNode->GetData();
+     AddGPXWaypoint(pRP);
+@@ -1852,7 +1852,7 @@
+ RoutePoint *WaypointExists(const wxString &name, double lat, double lon) {
+   RoutePoint *pret = NULL;
+   //    if( g_bIsNewLayer ) return NULL;
+-  wxRoutePointListNode *node = pWayPointMan->GetWaypointList()->GetFirst();
++  RoutePointList::compatibility_iterator node = pWayPointMan->GetWaypointList()->GetFirst();
+   while (node) {
+     RoutePoint *pr = node->GetData();
+ 
+@@ -1871,7 +1871,7 @@
+ }
+ 
+ RoutePoint *WaypointExists(const wxString &guid) {
+-  wxRoutePointListNode *node = pWayPointMan->GetWaypointList()->GetFirst();
++  RoutePointList::compatibility_iterator node = pWayPointMan->GetWaypointList()->GetFirst();
+   while (node) {
+     RoutePoint *pr = node->GetData();
+ 
+@@ -1889,12 +1889,12 @@
+ bool WptIsInRouteList(RoutePoint *pr) {
+   bool IsInList = false;
+ 
+-  wxRouteListNode *node1 = pRouteList->GetFirst();
++  RouteList::compatibility_iterator node1 = pRouteList->GetFirst();
+   while (node1) {
+     Route *pRoute = node1->GetData();
+     RoutePointList *pRoutePointList = pRoute->pRoutePointList;
+ 
+-    wxRoutePointListNode *node2 = pRoutePointList->GetFirst();
++    RoutePointList::compatibility_iterator node2 = pRoutePointList->GetFirst();
+     RoutePoint *prp;
+ 
+     while (node2) {
+@@ -1913,7 +1913,7 @@
+ }
+ 
+ Route *RouteExists(const wxString &guid) {
+-  wxRouteListNode *route_node = pRouteList->GetFirst();
++  RouteList::compatibility_iterator route_node = pRouteList->GetFirst();
+ 
+   while (route_node) {
+     Route *proute = route_node->GetData();
+@@ -1926,7 +1926,7 @@
+ }
+ 
+ Route *RouteExists(Route *pTentRoute) {
+-  wxRouteListNode *route_node = pRouteList->GetFirst();
++  RouteList::compatibility_iterator route_node = pRouteList->GetFirst();
+   while (route_node) {
+     Route *proute = route_node->GetData();
+ 
+--- a/model/src/route.cpp
++++ b/model/src/route.cpp
+@@ -210,7 +210,7 @@
+ 
+ RoutePoint *Route::GetPoint(int nWhichPoint) {
+   RoutePoint *prp;
+-  wxRoutePointListNode *node = pRoutePointList->GetFirst();
++  RoutePointList::compatibility_iterator node = pRoutePointList->GetFirst();
+ 
+   int i = 1;
+   while (node) {
+@@ -227,7 +227,7 @@
+ 
+ RoutePoint *Route::GetPoint(const wxString &guid) {
+   RoutePoint *prp;
+-  wxRoutePointListNode *node = pRoutePointList->GetFirst();
++  RoutePointList::compatibility_iterator node = pRoutePointList->GetFirst();
+ 
+   while (node) {
+     prp = node->GetData();
+@@ -259,7 +259,7 @@
+ }
+ 
+ bool Route::ContainsSharedWP() {
+-  for (wxRoutePointListNode *node = pRoutePointList->GetFirst(); node;
++  for (RoutePointList::compatibility_iterator node = pRoutePointList->GetFirst(); node;
+        node = node->GetNext()) {
+     RoutePoint *prp = node->GetData();
+     if (prp->IsShared()) return true;
+@@ -271,7 +271,7 @@
+ int s_arrow_icon[] = {0, 0, 5, 2, 18, 6, 12, 0, 18, -6, 5, -2, 0, 0};
+ void Route::ClearHighlights(void) {
+   RoutePoint *prp = NULL;
+-  wxRoutePointListNode *node = pRoutePointList->GetFirst();
++  RoutePointList::compatibility_iterator node = pRoutePointList->GetFirst();
+ 
+   while (node) {
+     prp = node->GetData();
+@@ -402,7 +402,7 @@
+ }
+ 
+ void Route::DeSelectRoute() {
+-  wxRoutePointListNode *node = pRoutePointList->GetFirst();
++  RoutePointList::compatibility_iterator node = pRoutePointList->GetFirst();
+ 
+   RoutePoint *rp;
+   while (node) {
+@@ -414,7 +414,7 @@
+ }
+ 
+ void Route::ReloadRoutePointIcons() {
+-  wxRoutePointListNode *node = pRoutePointList->GetFirst();
++  RoutePointList::compatibility_iterator node = pRoutePointList->GetFirst();
+ 
+   RoutePoint *rp;
+   while (node) {
+@@ -432,7 +432,7 @@
+ 
+   double bbox_lonmin, bbox_lonmax, bbox_latmin, bbox_latmax;
+ 
+-  wxRoutePointListNode *node = pRoutePointList->GetFirst();
++  RoutePointList::compatibility_iterator node = pRoutePointList->GetFirst();
+   RoutePoint *data = node->GetData();
+ 
+   if (data->m_wpBBox.GetValid()) {
+@@ -548,7 +548,7 @@
+   m_route_length = 0.0;
+   m_route_time = 0.0;
+ 
+-  wxRoutePointListNode *node = pRoutePointList->GetFirst();
++  RoutePointList::compatibility_iterator node = pRoutePointList->GetFirst();
+ 
+   if (node) {
+     //  Route start point
+@@ -587,7 +587,7 @@
+     wxString GUID = RoutePointGUIDList[ip];
+ 
+     //    And on the RoutePoints themselves
+-    wxRoutePointListNode *prpnode = pWayPointMan->GetWaypointList()->GetFirst();
++    RoutePointList::compatibility_iterator prpnode = pWayPointMan->GetWaypointList()->GetFirst();
+     while (prpnode) {
+       RoutePoint *prp = prpnode->GetData();
+ 
+@@ -612,7 +612,7 @@
+ 
+   if (!includeWpts) return;
+ 
+-  wxRoutePointListNode *node = pRoutePointList->GetFirst();
++  RoutePointList::compatibility_iterator node = pRoutePointList->GetFirst();
+   RoutePoint *rp;
+   while (node) {
+     rp = node->GetData();
+@@ -632,7 +632,7 @@
+ void Route::AssembleRoute(void) {}
+ 
+ void Route::ShowWaypointNames(bool bshow) {
+-  wxRoutePointListNode *node = pRoutePointList->GetFirst();
++  RoutePointList::compatibility_iterator node = pRoutePointList->GetFirst();
+ 
+   while (node) {
+     RoutePoint *prp = node->GetData();
+@@ -644,7 +644,7 @@
+ 
+ bool Route::AreWaypointNamesVisible() {
+   bool bvis = false;
+-  wxRoutePointListNode *node = pRoutePointList->GetFirst();
++  RoutePointList::compatibility_iterator node = pRoutePointList->GetFirst();
+ 
+   while (node) {
+     RoutePoint *prp = node->GetData();
+@@ -660,7 +660,7 @@
+   //    iterate on the route points.
+   //    If dynamically named, rename according to current list position
+ 
+-  wxRoutePointListNode *node = pRoutePointList->GetFirst();
++  RoutePointList::compatibility_iterator node = pRoutePointList->GetFirst();
+ 
+   int i = 1;
+   while (node) {
+@@ -679,8 +679,8 @@
+ //    Is this route equal to another, meaning,
+ //    Do all routepoint positions and names match?
+ bool Route::IsEqualTo(Route *ptargetroute) {
+-  wxRoutePointListNode *pthisnode = (this->pRoutePointList)->GetFirst();
+-  wxRoutePointListNode *pthatnode = (ptargetroute->pRoutePointList)->GetFirst();
++  RoutePointList::compatibility_iterator pthisnode = (this->pRoutePointList)->GetFirst();
++  RoutePointList::compatibility_iterator pthatnode = (ptargetroute->pRoutePointList)->GetFirst();
+ 
+   if (NULL == pthisnode) return false;
+ 
+--- a/model/src/routeman.cpp
++++ b/model/src/routeman.cpp
+@@ -122,7 +122,7 @@
+ }
+ 
+ bool Routeman::IsRouteValid(Route *pRoute) {
+-  wxRouteListNode *node = pRouteList->GetFirst();
++  RouteList::compatibility_iterator node = pRouteList->GetFirst();
+   while (node) {
+     if (pRoute == node->GetData()) return true;
+     node = node->GetNext();
+@@ -132,11 +132,11 @@
+ 
+ //    Make a 2-D search to find the route containing a given waypoint
+ Route *Routeman::FindRouteContainingWaypoint(RoutePoint *pWP) {
+-  wxRouteListNode *node = pRouteList->GetFirst();
++  RouteList::compatibility_iterator node = pRouteList->GetFirst();
+   while (node) {
+     Route *proute = node->GetData();
+ 
+-    wxRoutePointListNode *pnode = (proute->pRoutePointList)->GetFirst();
++    RoutePointList::compatibility_iterator pnode = (proute->pRoutePointList)->GetFirst();
+     while (pnode) {
+       RoutePoint *prp = pnode->GetData();
+       if (prp == pWP) return proute;
+@@ -151,11 +151,11 @@
+ 
+ //    Make a 2-D search to find the visual route containing a given waypoint
+ Route *Routeman::FindVisibleRouteContainingWaypoint(RoutePoint *pWP) {
+-  wxRouteListNode *node = pRouteList->GetFirst();
++  RouteList::compatibility_iterator node = pRouteList->GetFirst();
+   while (node) {
+     Route *proute = node->GetData();
+     if (proute->IsVisible()) {
+-      wxRoutePointListNode *pnode = (proute->pRoutePointList)->GetFirst();
++      RoutePointList::compatibility_iterator pnode = (proute->pRoutePointList)->GetFirst();
+       while (pnode) {
+         RoutePoint *prp = pnode->GetData();
+         if (prp == pWP) return proute;
+@@ -172,11 +172,11 @@
+ wxArrayPtrVoid *Routeman::GetRouteArrayContaining(RoutePoint *pWP) {
+   wxArrayPtrVoid *pArray = new wxArrayPtrVoid;
+ 
+-  wxRouteListNode *route_node = pRouteList->GetFirst();
++  RouteList::compatibility_iterator route_node = pRouteList->GetFirst();
+   while (route_node) {
+     Route *proute = route_node->GetData();
+ 
+-    wxRoutePointListNode *waypoint_node = (proute->pRoutePointList)->GetFirst();
++    RoutePointList::compatibility_iterator waypoint_node = (proute->pRoutePointList)->GetFirst();
+     while (waypoint_node) {
+       RoutePoint *prp = waypoint_node->GetData();
+       if (prp == pWP) {  // success
+@@ -232,7 +232,7 @@
+   RoutePoint *best_point = NULL;
+   double min_time_found = 1e6;
+ 
+-  wxRoutePointListNode *node = (pR->pRoutePointList)->GetFirst();
++  RoutePointList::compatibility_iterator node = (pR->pRoutePointList)->GetFirst();
+   while (node) {
+     RoutePoint *pn = node->GetData();
+ 
+@@ -269,7 +269,7 @@
+   if (pStartPoint) {
+     pActivePoint = pStartPoint;
+   } else {
+-    wxRoutePointListNode *node = (pActiveRoute->pRoutePointList)->GetFirst();
++    RoutePointList::compatibility_iterator node = (pActiveRoute->pRoutePointList)->GetFirst();
+     pActivePoint = node->GetData();  // start at beginning
+   }
+ 
+@@ -302,7 +302,7 @@
+   pActivePoint = pRP_target;
+   pActiveRoute->m_pRouteActivePoint = pRP_target;
+ 
+-  wxRoutePointListNode *node = (pActiveRoute->pRoutePointList)->GetFirst();
++  RoutePointList::compatibility_iterator node = (pActiveRoute->pRoutePointList)->GetFirst();
+   while (node) {
+     RoutePoint *pn = node->GetData();
+     pn->m_bBlink = false;  // turn off all blinking points
+@@ -678,7 +678,7 @@
+   if (pRoute) {
+     // walk the route, looking at each point to see if it is used by another
+     // route or is isolated
+-    wxRoutePointListNode *pnode = (pRoute->pRoutePointList)->GetFirst();
++    RoutePointList::compatibility_iterator pnode = (pRoute->pRoutePointList)->GetFirst();
+     while (pnode) {
+       RoutePoint *prp = pnode->GetData();
+ 
+@@ -776,7 +776,7 @@
+ 
+     // walk the route, tentatively deleting/marking points used only by this
+     // route
+-    wxRoutePointListNode *pnode = (pRoute->pRoutePointList)->GetFirst();
++    RoutePointList::compatibility_iterator pnode = (pRoute->pRoutePointList)->GetFirst();
+     while (pnode) {
+       RoutePoint *prp = pnode->GetData();
+ 
+@@ -794,13 +794,13 @@
+           pSelect->DeleteSelectablePoint(prp, SELTYPE_ROUTEPOINT);
+ 
+           // Remove all instances of this point from the list.
+-          wxRoutePointListNode *pdnode = pnode;
++          RoutePointList::compatibility_iterator pdnode = pnode;
+           while (pdnode) {
+             pRoute->pRoutePointList->DeleteNode(pdnode);
+             pdnode = pRoute->pRoutePointList->Find(prp);
+           }
+ 
+-          pnode = NULL;
++          pnode = {};
+           delete prp;
+         } else {
+           prp->m_bDynamicName = false;
+@@ -825,7 +825,7 @@
+   ::wxBeginBusyCursor();
+ 
+   //    Iterate on the RouteList
+-  wxRouteListNode *node = pRouteList->GetFirst();
++  RouteList::compatibility_iterator node = pRouteList->GetFirst();
+   while (node) {
+     Route *proute = node->GetData();
+     if (proute == pAISMOBRoute) {
+@@ -906,7 +906,7 @@
+ }
+ 
+ Route *Routeman::FindRouteByGUID(const wxString &guid) {
+-  wxRouteListNode *node1 = pRouteList->GetFirst();
++  RouteList::compatibility_iterator node1 = pRouteList->GetFirst();
+   while (node1) {
+     Route *pRoute = node1->GetData();
+ 
+@@ -967,7 +967,7 @@
+ 
+   RoutePointList temp_list;
+ 
+-  wxRoutePointListNode *node = m_pWayPointList->GetFirst();
++  RoutePointList::compatibility_iterator node = m_pWayPointList->GetFirst();
+   while (node) {
+     RoutePoint *pr = node->GetData();
+ 
+@@ -1001,22 +1001,15 @@
+ bool WayPointman::AddRoutePoint(RoutePoint *prp) {
+   if (!prp) return false;
+ 
+-  wxRoutePointListNode *prpnode = m_pWayPointList->Append(prp);
+-  prp->SetManagerListNode(prpnode);
+-
++  m_pWayPointList->Append(prp);
+   return true;
+ }
+ 
+ bool WayPointman::RemoveRoutePoint(RoutePoint *prp) {
+   if (!prp) return false;
+ 
+-  wxRoutePointListNode *prpnode =
+-      (wxRoutePointListNode *)prp->GetManagerListNode();
+-
+-  if (prpnode)
+-    delete prpnode;
+-  else
+-    m_pWayPointList->DeleteObject(prp);
++  // The stored node was a wxNode* used only to unlink. DeleteObject does that.
++  m_pWayPointList->DeleteObject(prp);
+ 
+   prp->SetManagerListNode(NULL);
+ 
+@@ -1370,7 +1363,7 @@
+ }
+ 
+ RoutePoint *WayPointman::FindRoutePointByGUID(const wxString &guid) {
+-  wxRoutePointListNode *prpnode = m_pWayPointList->GetFirst();
++  RoutePointList::compatibility_iterator prpnode = m_pWayPointList->GetFirst();
+   while (prpnode) {
+     RoutePoint *prp = prpnode->GetData();
+ 
+@@ -1386,7 +1379,7 @@
+                                            double radius_meters) {
+   //    Iterate on the RoutePoint list, checking distance
+ 
+-  wxRoutePointListNode *node = m_pWayPointList->GetFirst();
++  RoutePointList::compatibility_iterator node = m_pWayPointList->GetFirst();
+   while (node) {
+     RoutePoint *pr = node->GetData();
+ 
+@@ -1406,7 +1399,7 @@
+                                                 const wxString &guid) {
+   //    Iterate on the RoutePoint list, checking distance
+ 
+-  wxRoutePointListNode *node = m_pWayPointList->GetFirst();
++  RoutePointList::compatibility_iterator node = m_pWayPointList->GetFirst();
+   while (node) {
+     RoutePoint *pr = node->GetData();
+ 
+@@ -1426,7 +1419,7 @@
+   if (pWP->m_bIsolatedMark)
+     return pWP->IsVisible();  // isolated point
+   else {
+-    wxRouteListNode *node = pRouteList->GetFirst();
++    RouteList::compatibility_iterator node = pRouteList->GetFirst();
+     while (node) {
+       Route *proute = node->GetData();
+       if (proute && proute->pRoutePointList) {
+@@ -1448,7 +1441,7 @@
+   //    Iterate on the RoutePoint list, clearing Font pointers
+   //    This is typically done globally after a font switch
+ 
+-  wxRoutePointListNode *node = m_pWayPointList->GetFirst();
++  RoutePointList::compatibility_iterator node = m_pWayPointList->GetFirst();
+   while (node) {
+     RoutePoint *pr = node->GetData();
+ 
+@@ -1458,7 +1451,7 @@
+ }
+ 
+ bool WayPointman::SharedWptsExist() {
+-  wxRoutePointListNode *node = m_pWayPointList->GetFirst();
++  RoutePointList::compatibility_iterator node = m_pWayPointList->GetFirst();
+   while (node) {
+     RoutePoint *prp = node->GetData();
+     if (prp->IsShared() && (prp->m_bIsInRoute || prp == pAnchorWatchPoint1 ||
+@@ -1471,7 +1464,7 @@
+ 
+ void WayPointman::DeleteAllWaypoints(bool b_delete_used) {
+   //    Iterate on the RoutePoint list, deleting all
+-  wxRoutePointListNode *node = m_pWayPointList->GetFirst();
++  RoutePointList::compatibility_iterator node = m_pWayPointList->GetFirst();
+   while (node) {
+     RoutePoint *prp = node->GetData();
+     // if argument is false, then only delete non-route waypoints
+@@ -1489,7 +1482,7 @@
+ }
+ 
+ RoutePoint *WayPointman::FindWaypointByGuid(const std::string &guid) {
+-  wxRoutePointListNode *node = m_pWayPointList->GetFirst();
++  RoutePointList::compatibility_iterator node = m_pWayPointList->GetFirst();
+   while (node) {
+     RoutePoint *rp = node->GetData();
+     if (guid == rp->m_GUID) return rp;
+--- a/model/src/select.cpp
++++ b/model/src/select.cpp
+@@ -51,7 +51,7 @@
+   SelectItem *pFindSel;
+ 
+   //    Iterate on the select list
+-  wxSelectableItemListNode *node = pSelectList->GetFirst();
++  SelectableItemList::compatibility_iterator node = pSelectList->GetFirst();
+ 
+   while (node) {
+     pFindSel = node->GetData();
+@@ -72,14 +72,11 @@
+   pSelItem->m_bIsSelected = false;
+   pSelItem->m_pData1 = pRoutePointAdd;
+ 
+-  wxSelectableItemListNode *node;
+-
++  // The node used to be stored as a void*. wx 3.4 list iterators are not pointers.
+   if (pRoutePointAdd->m_bIsInLayer)
+-    node = pSelectList->Append(pSelItem);
++    pSelectList->Append(pSelItem);
+   else
+-    node = pSelectList->Insert(pSelItem);
+-
+-  pRoutePointAdd->SetSelectNode(node);
++    pSelectList->Insert(pSelItem);
+ 
+   return true;
+ }
+@@ -111,14 +108,14 @@
+   SelectItem *pFindSel;
+ 
+   //    Iterate on the select list
+-  wxSelectableItemListNode *node = pSelectList->GetFirst();
++  SelectableItemList::compatibility_iterator node = pSelectList->GetFirst();
+ 
+   while (node) {
+     pFindSel = node->GetData();
+     if (pFindSel->m_seltype == SELTYPE_ROUTESEGMENT &&
+         (Route *)pFindSel->m_pData3 == pr) {
+       delete pFindSel;
+-      wxSelectableItemListNode *d = node;
++      SelectableItemList::compatibility_iterator d = node;
+       node = node->GetNext();
+       pSelectList->DeleteNode(d);  // delete node;
+     } else
+@@ -132,7 +129,7 @@
+   SelectItem *pFindSel;
+ 
+   //    Iterate on the select list
+-  wxSelectableItemListNode *node = pSelectList->GetFirst();
++  SelectableItemList::compatibility_iterator node = pSelectList->GetFirst();
+ 
+   while (node) {
+     pFindSel = node->GetData();
+@@ -140,7 +137,7 @@
+       RoutePoint *ps = (RoutePoint *)pFindSel->m_pData1;
+ 
+       //    inner loop iterates on the route's point list
+-      wxRoutePointListNode *pnode = (pr->pRoutePointList)->GetFirst();
++      RoutePointList::compatibility_iterator pnode = (pr->pRoutePointList)->GetFirst();
+       while (pnode) {
+         RoutePoint *prp = pnode->GetData();
+ 
+@@ -166,7 +163,7 @@
+ 
+ bool Select::AddAllSelectableRoutePoints(Route *pr) {
+   if (pr->pRoutePointList->GetCount()) {
+-    wxRoutePointListNode *node = (pr->pRoutePointList)->GetFirst();
++    RoutePointList::compatibility_iterator node = (pr->pRoutePointList)->GetFirst();
+ 
+     while (node) {
+       RoutePoint *prp = node->GetData();
+@@ -183,7 +180,7 @@
+   float slat1, slon1, slat2, slon2;
+ 
+   if (pr->pRoutePointList->GetCount()) {
+-    wxRoutePointListNode *node = (pr->pRoutePointList)->GetFirst();
++    RoutePointList::compatibility_iterator node = (pr->pRoutePointList)->GetFirst();
+ 
+     RoutePoint *prp0 = node->GetData();
+     slat1 = prp0->m_lat;
+@@ -239,7 +236,7 @@
+   bool ret = false;
+ 
+   //    Iterate on the select list
+-  wxSelectableItemListNode *node = pSelectList->GetFirst();
++  SelectableItemList::compatibility_iterator node = pSelectList->GetFirst();
+ 
+   while (node) {
+     pFindSel = node->GetData();
+@@ -293,14 +290,14 @@
+ 
+   if (NULL != pdata) {
+     //    Iterate on the list
+-    wxSelectableItemListNode *node = pSelectList->GetFirst();
++    SelectableItemList::compatibility_iterator node = pSelectList->GetFirst();
+ 
+     while (node) {
+       pFindSel = node->GetData();
+       if (pFindSel->m_seltype == SeltypeToDelete) {
+         if (pdata == pFindSel->m_pData1) {
+           delete pFindSel;
+-          delete node;
++          pSelectList->DeleteNode(node);
+ 
+           if (SELTYPE_ROUTEPOINT == SeltypeToDelete) {
+             RoutePoint *prp = (RoutePoint *)pdata;
+@@ -320,12 +317,12 @@
+   SelectItem *pFindSel;
+ 
+   //    Iterate on the list
+-  wxSelectableItemListNode *node = pSelectList->GetFirst();
++  SelectableItemList::compatibility_iterator node = pSelectList->GetFirst();
+ 
+   while (node) {
+     pFindSel = node->GetData();
+     if (pFindSel->m_seltype == SeltypeToDelete) {
+-      delete node;
++      pSelectList->DeleteNode(node);
+ 
+       if (SELTYPE_ROUTEPOINT == SeltypeToDelete) {
+         RoutePoint *prp = (RoutePoint *)pFindSel->m_pData1;
+@@ -345,20 +342,9 @@
+ }
+ 
+ bool Select::DeleteSelectableRoutePoint(RoutePoint *prp) {
+-  if (NULL != prp) {
+-    wxSelectableItemListNode *node =
+-        (wxSelectableItemListNode *)prp->GetSelectNode();
+-    if (node) {
+-      SelectItem *pFindSel = node->GetData();
+-      if (pFindSel) {
+-        delete pFindSel;
+-        delete node;  // automatically removes from list
+-        prp->SetSelectNode(NULL);
+-        return true;
+-      }
+-    } else
+-      return DeleteSelectablePoint(prp, SELTYPE_ROUTEPOINT);
+-  }
++  // GetSelectNode() used to hold the wxNode*. Walk the list instead.
++  if (NULL != prp)
++    return DeleteSelectablePoint(prp, SELTYPE_ROUTEPOINT);
+   return false;
+ }
+ 
+@@ -367,7 +353,7 @@
+   SelectItem *pFindSel;
+ 
+   //    Iterate on the list
+-  wxSelectableItemListNode *node = pSelectList->GetFirst();
++  SelectableItemList::compatibility_iterator node = pSelectList->GetFirst();
+ 
+   while (node) {
+     pFindSel = node->GetData();
+@@ -411,14 +397,14 @@
+   SelectItem *pFindSel;
+ 
+   //    Iterate on the select list
+-  wxSelectableItemListNode *node = pSelectList->GetFirst();
++  SelectableItemList::compatibility_iterator node = pSelectList->GetFirst();
+ 
+   while (node) {
+     pFindSel = node->GetData();
+     if (pFindSel->m_seltype == SELTYPE_TRACKSEGMENT &&
+         (Track *)pFindSel->m_pData3 == pt) {
+       delete pFindSel;
+-      wxSelectableItemListNode *d = node;
++      SelectableItemList::compatibility_iterator d = node;
+       node = node->GetNext();
+       pSelectList->DeleteNode(d);  // delete node;
+     } else
+@@ -431,7 +417,7 @@
+   SelectItem *pFindSel;
+ 
+   //    Iterate on the select list
+-  wxSelectableItemListNode *node = pSelectList->GetFirst();
++  SelectableItemList::compatibility_iterator node = pSelectList->GetFirst();
+ 
+   while (node) {
+     pFindSel = node->GetData();
+@@ -439,7 +425,7 @@
+         ((TrackPoint *)pFindSel->m_pData1 == pt ||
+          (TrackPoint *)pFindSel->m_pData2 == pt)) {
+       delete pFindSel;
+-      wxSelectableItemListNode *d = node;
++      SelectableItemList::compatibility_iterator d = node;
+       node = node->GetNext();
+       pSelectList->DeleteNode(d);  // delete node;
+     } else
+@@ -521,7 +507,7 @@
+   CalcSelectRadius(ctx);
+ 
+   //    Iterate on the list
+-  wxSelectableItemListNode *node = pSelectList->GetFirst();
++  SelectableItemList::compatibility_iterator node = pSelectList->GetFirst();
+ 
+   while (node) {
+     pFindSel = node->GetData();
+@@ -568,7 +554,7 @@
+ bool Select::IsSelectableSegmentSelected(SelectCtx &ctx, float slat, float slon,
+                                          SelectItem *pFindSel) {
+   bool valid = false;
+-  wxSelectableItemListNode *node = pSelectList->GetFirst();
++  SelectableItemList::compatibility_iterator node = pSelectList->GetFirst();
+ 
+   while (node) {
+     if (pFindSel == node->GetData()) {
+@@ -613,7 +599,7 @@
+   CalcSelectRadius(ctx);
+ 
+   //    Iterate on the list
+-  wxSelectableItemListNode *node = pSelectList->GetFirst();
++  SelectableItemList::compatibility_iterator node = pSelectList->GetFirst();
+ 
+   while (node) {
+     pFindSel = node->GetData();
+--- a/plugins/dashboard_pi/src/dashboard_pi.cpp
++++ b/plugins/dashboard_pi/src/dashboard_pi.cpp
+@@ -753,7 +753,7 @@
+       dashboard_window->Refresh();
+ #ifdef __OCPN__ANDROID__
+       wxWindowList list = dashboard_window->GetChildren();
+-      wxWindowListNode *node = list.GetFirst();
++      wxWindowList::compatibility_iterator node = list.GetFirst();
+       for (size_t i = 0; i < list.GetCount(); i++) {
+         wxWindow *win = node->GetData();
+         //                qDebug() << "Refresh Dash child:" << i;
+@@ -5534,7 +5534,7 @@
+ void DashboardWindow::SetSizerOrientation(int orient) {
+   itemBoxSizer->SetOrientation(orient);
+   /* We must reset all MinSize to ensure we start with new default */
+-  wxWindowListNode *node = GetChildren().GetFirst();
++  wxWindowList::compatibility_iterator node = GetChildren().GetFirst();
+   while (node) {
+     node->GetData()->SetMinSize(wxDefaultSize);
+     node = node->GetNext();
+--- a/plugins/dashboard_pi/src/nmea0183/nmea0183.cpp
++++ b/plugins/dashboard_pi/src/nmea0183/nmea0183.cpp
+@@ -315,7 +315,7 @@
+ 
+ //          Traverse the response list to find a mnemonic match
+ 
+-       wxMRLNode *node = response_table.GetFirst();
++       MRL::compatibility_iterator node = response_table.GetFirst();
+ 
+        int comparison  = 0;
+ 
+--- a/plugins/grib_pi/src/CursorData.cpp
++++ b/plugins/grib_pi/src/CursorData.cpp
+@@ -41,7 +41,7 @@
+     : CursorDataBase(window), m_gparent(parent) {
+   // transform checkboxes ID to have a formal link to data type and set the
+   // initial value
+-  wxWindowListNode *node = this->GetChildren().GetFirst();
++  wxWindowList::compatibility_iterator node = this->GetChildren().GetFirst();
+   while (node) {
+     wxWindow *win = node->GetData();
+     if (win->IsKindOf(CLASSINFO(wxCheckBox))) {
+@@ -701,7 +701,7 @@
+   PopupMenu(menu);
+ 
+   // apply new config
+-  wxwxMenuItemListNode *node = menu->GetMenuItems().GetFirst();
++  wxMenuItemList::compatibility_iterator node = menu->GetMenuItems().GetFirst();
+   while (node) {
+     wxMenuItem *it = node->GetData();
+     switch (it->GetId()) {
+--- a/plugins/grib_pi/src/GribUIDialog.cpp
++++ b/plugins/grib_pi/src/GribUIDialog.cpp
+@@ -1115,7 +1115,7 @@
+ }
+ 
+ void GRIBUICtrlBar::OnPaint(wxPaintEvent &event) {
+-  wxWindowListNode *node = this->GetChildren().GetFirst();
++  wxWindowList::compatibility_iterator node = this->GetChildren().GetFirst();
+   wxPaintDC dc(this);
+   while (node) {
+     wxWindow *win = node->GetData();
+--- a/plugins/grib_pi/src/IsoLine.cpp
++++ b/plugins/grib_pi/src/IsoLine.cpp
+@@ -200,7 +200,7 @@
+ 
+     m_SegListList.Append(ps);
+ 
+-    MySegList::Node *node;
++    MySegList::compatibility_iterator node;
+     Segment *seg;
+ 
+     // recreate the master list, removing used segs
+@@ -238,7 +238,7 @@
+ }
+ 
+ MySegList *IsoLine::BuildContinuousSegment(void) {
+-  MySegList::Node *node;
++  MySegList::compatibility_iterator node;
+   Segment *seg;
+ 
+   MySegList *ret_list = new MySegList;
+--- a/plugins/grib_pi/src/grib_pi.cpp
++++ b/plugins/grib_pi/src/grib_pi.cpp
+@@ -622,7 +622,7 @@
+ void grib_pi::SetDialogFont(wxWindow *dialog, wxFont *font) {
+   dialog->SetFont(*font);
+   wxWindowList list = dialog->GetChildren();
+-  wxWindowListNode *node = list.GetFirst();
++  wxWindowList::compatibility_iterator node = list.GetFirst();
+   for (size_t i = 0; i < list.GetCount(); i++) {
+     wxWindow *win = node->GetData();
+     win->SetFont(*font);

@@ -16,6 +16,8 @@ Source1:	opencpn.rpmlintrc
 # Clang 23 no longer sees uint32_t through other headers.
 # OpenSSL 4 returns a const subject name.
 Patch0:		opencpn-5.10.2-stdint.patch
+# wx 3.4 list nodes are iterators. Deleting a node no longer unlinks it.
+Patch1:		opencpn-5.10.2-wx34-list.patch
 
 BuildRequires:	git
 BuildRequires:	cmake
