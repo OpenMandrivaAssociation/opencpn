@@ -7,7 +7,7 @@
 Name:		opencpn
 Summary:	A concise ChartPlotter/Navigator
 Version:	5.10.2
-Release:	3
+Release:	4
 License:	GPLv2+
 Group:		Sciences/Geosciences
 URL:		https://opencpn.org
@@ -49,7 +49,7 @@ BuildRequires:	pkgconfig(RapidJSON)
 BuildRequires:	pkgconfig(sndfile)
 BuildRequires:	pkgconfig(sqlite3)
 BuildRequires:	pkgconfig(zlib)
-BuildRequires:	wxgtku3.2-devel
+BuildRequires:	wxgtku3.4-devel
 # Building with TinyXML from repositories causes segfault at start
 BuildRequires:	tinyxml-devel
 
