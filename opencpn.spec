@@ -22,6 +22,8 @@ Patch1:		opencpn-5.10.2-wx34-list.patch
 Patch2:		opencpn-5.10.2-osd-name.patch
 # Disclosure arrows are wide literals. wx 3.4 AUI parts are values.
 Patch3:		opencpn-5.10.2-wx34-aui.patch
+# wx 3.4 list iterators compare with nullptr. NULL is a long.
+Patch4:		opencpn-5.10.2-wx34-iterator.patch
 
 BuildRequires:	git
 BuildRequires:	cmake

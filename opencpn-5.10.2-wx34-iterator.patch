@@ -1,0 +1,11 @@
+--- a/plugins/grib_pi/src/IsoLine.cpp
++++ b/plugins/grib_pi/src/IsoLine.cpp
+@@ -875,7 +875,7 @@
+ 
+   while ((node = node->GetNext())
+ #if !wxUSE_STL
+-         != NULL
++         != nullptr
+ #endif  // !wxUSE_STL
+   ) {
+     p = (wxPoint *)node->GetData();
