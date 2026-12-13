@@ -18,6 +18,8 @@ Source1:	opencpn.rpmlintrc
 Patch0:		opencpn-5.10.2-stdint.patch
 # wx 3.4 list nodes are iterators. Deleting a node no longer unlinks it.
 Patch1:		opencpn-5.10.2-wx34-list.patch
+# osd_name is a std::string. Unicode _T() is a wide literal.
+Patch2:		opencpn-5.10.2-osd-name.patch
 
 BuildRequires:	git
 BuildRequires:	cmake

@@ -1,0 +1,11 @@
+--- a/model/src/base_platform.cpp
++++ b/model/src/base_platform.cpp
+@@ -514,7 +514,7 @@
+ 
+       release_file.Close();
+     }
+-    if (detail->osd_name == _T("Linux Mint")) {
++    if (detail->osd_name == "Linux Mint") {
+       if (wxFileExists(_T("/etc/upstream-release/lsb-release"))) {
+         wxTextFile upstream_release_file(
+             _T("/etc/upstream-release/lsb-release"));
