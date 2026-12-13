@@ -20,6 +20,8 @@ Patch0:		opencpn-5.10.2-stdint.patch
 Patch1:		opencpn-5.10.2-wx34-list.patch
 # osd_name is a std::string. Unicode _T() is a wide literal.
 Patch2:		opencpn-5.10.2-osd-name.patch
+# Disclosure arrows are wide literals. wx 3.4 AUI parts are values.
+Patch3:		opencpn-5.10.2-wx34-aui.patch
 
 BuildRequires:	git
 BuildRequires:	cmake

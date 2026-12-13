@@ -1,0 +1,54 @@
+--- a/gui/src/udev_rule_mgr.cpp
++++ b/gui/src/udev_rule_mgr.cpp
+@@ -240,7 +240,7 @@
+ 
+     m_show = !m_show;
+     m_child->Show(m_show);
+-    m_arrow->SetLabel(std::string(" ") + (m_show ? ARROW_DOWN : ARROW_RIGHT));
++    m_arrow->SetLabel(wxString(" ") + wxString(m_show ? ARROW_DOWN : ARROW_RIGHT));
+     GetGrandParent()->Fit();
+     GetGrandParent()->Layout();
+   }
+--- a/gui/src/OCPN_AUIManager.cpp
++++ b/gui/src/OCPN_AUIManager.cpp
+@@ -116,8 +116,16 @@
+     // by the Update within DoEndResizeAction.
+     if (m_currentDragItem != -1)
+       m_actionPart = &(m_uiParts.Item(m_currentDragItem));
+-    else
+-      m_currentDragItem = m_uiParts.Index(*m_actionPart);
++    else {
++      // wx 3.2 found this part by address. wx 3.4 Index() compares values.
++      m_currentDragItem = -1;
++      for (size_t i = 0; i < m_uiParts.GetCount(); ++i) {
++        if (&m_uiParts.Item(i) == m_actionPart) {
++          m_currentDragItem = (int)i;
++          break;
++        }
++      }
++    }
+ 
+     if (m_actionPart) {
+       wxPoint pos = m_actionPart->rect.GetPosition();
+@@ -440,10 +448,19 @@
+     m_frame->ReleaseMouse();
+ 
+     if (m_actionPart) {
+-      UpdateButtonOnScreen(m_actionPart, event);
++      // wx 3.4 takes a button state. On mouse-up the button is not
++      // pressed, so wx 3.2 painted hover only while the pointer remained
++      // over it, and left it unchanged when the hit test missed.
++      wxAuiDockUIPart* hit = HitTest(event.GetX(), event.GetY());
++      if (hit) {
++        int state = wxAUI_BUTTON_STATE_NORMAL;
++        if (hit == m_actionPart)
++          state = wxAUI_BUTTON_STATE_HOVER;
++        UpdateButtonOnScreen(m_actionPart, state);
++      }
+ 
+       // make sure we're still over the item that was originally clicked
+-      if (m_actionPart == HitTest(event.GetX(), event.GetY())) {
++      if (m_actionPart == hit) {
+         // fire button-click event
+         wxAuiManagerEvent e(wxEVT_AUI_PANE_BUTTON);
+         e.SetManager(this);
